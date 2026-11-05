@@ -1,0 +1,74 @@
+import { Token, TokenType } from "./Token";
+
+export class Lexer{
+
+    private tokens: Token[] = [];
+    private currentPosition: number = 0;
+    private input:string = ""
+    constructor(input:string){
+        this.input = input;
+    }
+
+    private advance(): string{
+        let returnCharacter = this.input.charAt(this.currentPosition)
+        this.currentPosition++
+        return returnCharacter 
+
+    }
+
+    private isAtEnd(): boolean{
+        return this.currentPosition >= this.input.length
+    }
+
+    private peek():string{
+        if(this.isAtEnd()){
+            return 'd';
+        }
+
+        return this.input[this.currentPosition] ?? ""
+
+    }
+
+    private scanNumber(){
+        const startingPositionOfNumber = this.currentPosition-1;
+        while(parseInt(this.peek())){
+            this.advance();
+        }
+        this.tokens.push(new Token(TokenType.NUMBER, this.input.substring(startingPositionOfNumber, this.currentPosition)))
+    }
+
+    private scanNextToken(){
+        let currentCharacter:string = this.advance()
+        if(currentCharacter === '('){
+            this.tokens.push(new Token(TokenType.OPEN_PARANTHESIS))
+        }else if(currentCharacter === ')'){
+            this.tokens.push(new Token(TokenType.CLOSE_PARENTHESIS))
+        }
+        else if(currentCharacter === '+'){
+            this.tokens.push(new Token(TokenType.PLUS))
+        }
+        else if(currentCharacter === '-'){
+            this.tokens.push(new Token(TokenType.MINUS))
+        }
+        else if(currentCharacter === '*'){
+            this.tokens.push(new Token(TokenType.STAR))
+        }
+        else if(currentCharacter === '/'){
+            this.tokens.push(new Token(TokenType.SLASH))
+        
+        }else if(parseInt(currentCharacter)){
+            this.scanNumber()
+        }else if (currentCharacter == ' ' || currentCharacter == '\n' || currentCharacter == '\t'||currentCharacter == '/r'){
+            //Ignore whitespace
+        }else{
+            throw new Error(`Unexpected erro: ${currentCharacter}`)
+        }
+    }
+
+    scanTokens(): Token[]{
+        while(!this.isAtEnd()){
+            this.scanNextToken()
+        }
+        return this.tokens
+    }
+}
