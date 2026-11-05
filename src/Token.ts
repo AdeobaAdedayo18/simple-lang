@@ -1,22 +1,29 @@
-// E -> E+T
-// E -> E-T
-// E -> T
+/**
+ * E -> T('+'|'-' T)*
+ * T -> F('*' | '/' F)*
+ * F -> INTEGER | '(' E ')'
+ * 
+ */
 
-// T-> T*F
-// T->T/F
-// T->F
-
-// F-> integer
-// F-> (E)
-
+// export enum TokenType{
+//     NUMBER,
+//     PLUS,
+//     MINUS,
+//     STAR,
+//     SLASH,
+//     OPEN_PARANTHESIS,
+//     CLOSE_PARENTHESIS,
+//     END_OF_FILE
+// }
 export enum TokenType{
     NUMBER="number",
     PLUS="plus",
     MINUS="minus",
     STAR="star",
     SLASH="slash",
-    OPEN_PARANTHESIS="open_parenthesis",
-    CLOSE_PARENTHESIS="close_parenthesis"
+    OPEN_PARANTHESIS="openParen",
+    CLOSE_PARENTHESIS="closeParen",
+    END_OF_FILE="eof"
 }
 
 export class Token{

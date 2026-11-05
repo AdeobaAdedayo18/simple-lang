@@ -36,7 +36,6 @@ export class Lexer{
         }
         this.tokens.push(new Token(TokenType.NUMBER, this.input.substring(startingPositionOfNumber, this.currentPosition)))
     }
-
     private scanNextToken(){
         let currentCharacter:string = this.advance()
         if(currentCharacter === '('){
@@ -64,11 +63,12 @@ export class Lexer{
             throw new Error(`Unexpected erro: ${currentCharacter}`)
         }
     }
-
+    //Top level function for taking the input and finding all of the tokens, handling whitespace
     scanTokens(): Token[]{
         while(!this.isAtEnd()){
             this.scanNextToken()
         }
+        this.tokens.push(new Token(TokenType.END_OF_FILE))
         return this.tokens
     }
 }
