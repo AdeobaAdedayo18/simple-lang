@@ -30,8 +30,12 @@ export class Lexer{
     }
 
     private scanNumber(){
+        console.log("Seen this number: "+ this.tokens[this.currentPosition]);
+        
         const startingPositionOfNumber = this.currentPosition-1;
-        while(parseInt(this.peek())){
+        while(Number.isInteger(parseInt(this.peek()))){
+                    console.log("Seen this while peeking: "+this.peek());
+
             this.advance();
         }
         this.tokens.push(new Token(TokenType.NUMBER, this.input.substring(startingPositionOfNumber, this.currentPosition)))
@@ -55,11 +59,13 @@ export class Lexer{
         else if(currentCharacter === '/'){
             this.tokens.push(new Token(TokenType.SLASH))
         
-        }else if(parseInt(currentCharacter)){
+        }else if(Number.isInteger(parseInt(currentCharacter))){
             this.scanNumber()
         }else if (currentCharacter == ' ' || currentCharacter == '\n' || currentCharacter == '\t'||currentCharacter == '/r'){
             //Ignore whitespace
         }else{
+            console.log(`Unexpected erro: ${currentCharacter}`);
+            
             throw new Error(`Unexpected erro: ${currentCharacter}`)
         }
     }
