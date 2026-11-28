@@ -17,7 +17,6 @@ export class Compiler{
         let instructions:Instruction[] = []
         statements.forEach(statement => {
         this.emitStmt(statement, instructions)
-
         });
         return instructions
     }
@@ -36,6 +35,14 @@ export class Compiler{
             this.nextLocalSlot++
             this.locals[stmt.name] = slot;
             
+            instructions.push({type:"StoreLocal", slot})
+        }
+        if(stmt.type === "UpdateVarStmt"){
+            if(this.locals[stmt.name] ==undefined){
+                throw new Error("You cannot update a variable you have not declared")
+            }
+            this.emit(stmt.value, instructions)
+            const slot = this.locals[stmt.name]!            
             instructions.push({type:"StoreLocal", slot})
         }
     }

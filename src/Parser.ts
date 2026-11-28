@@ -50,6 +50,8 @@ export class Parser {
   parseStatement(): Stmt{
     if(this.match([TokenType.LET])){
       return this.parseVarDeclaration()
+    }else if(this.match([TokenType.UPDATE])){
+      return this.parseUpdateDeclaration()
     }else{
       return this.parseExpressionStatement()
     }
@@ -64,6 +66,17 @@ export class Parser {
       type: "VarDeclaration",
       name,
       initializer
+    }
+  }
+  private parseUpdateDeclaration():Stmt{
+    const name:string = this.consume(TokenType.IDENTIFIER, "Expected a name for a variable update").literal
+    this.consume(TokenType.TO, "Expected 'to' sign after variable name when using update")
+    const value:Expr = this.parseExpression();
+    this.consume(TokenType.SEMICOLON, "Expected ; following variable update")
+    return {
+      type: "UpdateVarStmt",
+      name,
+      value
     }
   }
 

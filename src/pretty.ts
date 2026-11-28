@@ -12,6 +12,10 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
         console.log(`${padding}ExpressionStmt`);
         prettyPrint(stmt.expression, indent+1)
         
+    }else if(stmt.type === "UpdateVarStmt"){
+        console.log(`${padding} VarUpdate name ${stmt.name}`);
+        prettyPrint(stmt.value, indent+1)
+        
     }
 } 
 export const prettyPrint=(expr: Expr, indent:number)=>{

@@ -15,7 +15,10 @@
 //     CLOSE_PARENTHESIS,
 //     END_OF_FILE,
 //     LET,
-//     IDENTIFIER
+//     IDENTIFIER,
+//     EQUAL,
+//     SEMICOLON,
+//     UPDATE,
 // }
 export enum TokenType{
     NUMBER="number",
@@ -29,7 +32,9 @@ export enum TokenType{
     LET="let",
     IDENTIFIER="identifier",
     EQUAL="equal",
-    SEMICOLON="semicolon"
+    SEMICOLON="semicolon",
+    UPDATE="update",
+    TO="to"
 }
 
 export class Token{
