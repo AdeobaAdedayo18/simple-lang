@@ -1,6 +1,6 @@
 import { Token } from "./Token";
 
-export type Expr = NumberLiteral | Binary;
+export type Expr = NumberLiteral | Binary | Variable;
 
 interface NumberLiteral{
     type: 'NumberLiteral';
@@ -12,4 +12,9 @@ interface Binary{
     left: Expr,
     operator: Token,
     right: Expr
+}
+
+interface Variable{
+    type:"Variable"
+    name:string
 }

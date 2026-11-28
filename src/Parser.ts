@@ -1,4 +1,21 @@
+/**
+ * E -> T('+'|'-' T)*
+ * T -> F('*' | '/' F)*
+ * F -> INTEGER | '(' E ')'
+ * 
+ * program -> statement*
+ * statement -> "let" identifier "=" expression ";" | 
+ *               expression ';' |
+ *               "update" identifier "to" expression ";"
+ * identifier -> [a-z][a-z]*
+ * 
+ * start symbol = statement
+ *  
+ * let x = 1+2*4
+ * 1+2*x
+ */
 import { Expr } from "./Expr";
+import { Stmt } from "./Stmt";
 import { Token, TokenType } from "./Token";
 
 export class Parser {
@@ -16,15 +33,47 @@ export class Parser {
     }
   }
 
-  parse(): Expr {
+  parse(): Stmt[] {
     this.log("parse() Top level public parse function called");
-    const expression: Expr = this.parseExpression();
+    let statements: Stmt[] = [];
+    while(!this.isAtEnd()){
+      statements.push(this.parseStatement())
+    }
     this.log("parse() done parsing expxression, verifying EOF exists");
     this.consume(
       TokenType.END_OF_FILE,
       "Expected EOF to terminate the program",
     );
-    return expression;
+    return statements;
+  }
+
+  parseStatement(): Stmt{
+    if(this.match([TokenType.LET])){
+      return this.parseVarDeclaration()
+    }else{
+      return this.parseExpressionStatement()
+    }
+  }
+
+  private parseVarDeclaration():Stmt{
+    const name:string = this.consume(TokenType.IDENTIFIER, "Expect a name for a variable declaration").literal
+    this.consume(TokenType.EQUAL, "Expected = sign after variable name")
+    const initializer:Expr = this.parseExpression();
+    this.consume(TokenType.SEMICOLON, "Expected ; following variable declaration")
+    return {
+      type: "VarDeclaration",
+      name,
+      initializer
+    }
+  }
+
+  private parseExpressionStatement():Stmt{
+    const expression:Expr = this.parseExpression();
+    this.consume(TokenType.SEMICOLON, "Expected ; following expression statment")
+    return {
+      type:"ExpressionStmt",
+      expression
+    }
   }
 
   private parseExpression(): Expr {
@@ -99,6 +148,13 @@ export class Parser {
         "Failed to parse a factor, expected ) following (",
       );
       return parsedExpression;
+    }
+
+    if(this.match([TokenType.IDENTIFIER])){
+      return {
+        type:"Variable",
+        name: this.previous().literal
+      }
     }
 
     throw new Error(

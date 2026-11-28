@@ -13,7 +13,9 @@
 //     SLASH,
 //     OPEN_PARANTHESIS,
 //     CLOSE_PARENTHESIS,
-//     END_OF_FILE
+//     END_OF_FILE,
+//     LET,
+//     IDENTIFIER
 // }
 export enum TokenType{
     NUMBER="number",
@@ -23,7 +25,11 @@ export enum TokenType{
     SLASH="slash",
     OPEN_PARANTHESIS="openParen",
     CLOSE_PARENTHESIS="closeParen",
-    END_OF_FILE="eof"
+    END_OF_FILE="eof",
+    LET="let",
+    IDENTIFIER="identifier",
+    EQUAL="equal",
+    SEMICOLON="semicolon"
 }
 
 export class Token{

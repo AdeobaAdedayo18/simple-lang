@@ -1,18 +1,26 @@
 import { Instruction } from "./Instruction"
 
+
+interface CallFrame{
+  returnAddress:number,
+  locals: number[]
+
+}
+
 export class Machine {
   private stack: number[] = []
 
   constructor() {}
    
   run(instructions: Instruction[]): number[] {
+    let activeLocals:number[] = []
     for(const instruction of instructions) {
-      this.execute(instruction)
+      this.execute(instruction, activeLocals)
     }
     return this.stack
   }
 
-  private execute(instruction: Instruction) {
+  private execute(instruction: Instruction, activeLocals:number[]) {
     if (instruction.type === "PushInt") {
       this.stack.push(instruction.value)
     } else if (instruction.type === "Add") {
@@ -31,7 +39,26 @@ export class Machine {
       const right = this.pop()
       const left = this.pop()
       this.stack.push(left / right)
+    }else if (instruction.type == "StoreLocal"){
+      this.storeLocal(activeLocals, instruction.slot, this.pop())
+    }else if(instruction.type ==="LoadLocal"){
+      this.stack.push(this.loadLocal(activeLocals, instruction.slot))
     }
+  }
+
+  private storeLocal(activeLocals: (number | null)[], slot:number, value:number){
+    while(activeLocals?.length! <= slot){
+      activeLocals?.push(null)
+    }
+
+    activeLocals[slot] = value;
+  }
+  private loadLocal(activeLocals: number[] | null, slot:number):number{
+    if(slot >= activeLocals?.length! || activeLocals![slot]==null){
+      throw new Error("Undefined local slot "+slot)
+    }
+
+    return activeLocals![slot]!
   }
 
   private pop(): number {

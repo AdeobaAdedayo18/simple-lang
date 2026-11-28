@@ -1,15 +1,43 @@
 import { Expr } from "./Expr";
 import { Instruction } from "./Instruction";
+import { Stmt } from "./Stmt";
 import { Token, TokenType } from "./Token";
+
+export interface LocalDict{
+    [key:string]:number
+}
 
 export class Compiler{
 
     constructor(){}
 
-    compile(expr: Expr): Instruction[]{
+    private locals:LocalDict = {}
+    private nextLocalSlot:number = 0
+    compile(statements: Stmt[]): Instruction[]{
         let instructions:Instruction[] = []
-        this.emit(expr, instructions)
+        statements.forEach(statement => {
+        this.emitStmt(statement, instructions)
+
+        });
         return instructions
+    }
+
+    private emitStmt(stmt:Stmt, instructions:Instruction[]){
+        if(stmt.type === "ExpressionStmt"){
+            this.emit(stmt.expression, instructions)
+        }
+
+        if(stmt.type === "VarDeclaration"){
+            if(this.locals[stmt.name] !=undefined){
+                throw new Error("Duplicate definition of variable detected "+stmt.name)
+            }
+            this.emit(stmt.initializer, instructions)
+            const slot = this.nextLocalSlot
+            this.nextLocalSlot++
+            this.locals[stmt.name] = slot;
+            
+            instructions.push({type:"StoreLocal", slot})
+        }
     }
 
     private emit(expr:Expr, instructions: Instruction[]){
@@ -20,6 +48,15 @@ export class Compiler{
             this.emit(expr.left, instructions)
             this.emit(expr.right, instructions)
             instructions.push(this.instructionForOperator(expr.operator))
+        }
+        if(expr.type === "Variable"){
+            const slot:number|undefined = this.locals[expr.name]
+            if(slot == null){
+                throw new Error("Referencing undefined variable "+expr.name)
+            }
+
+            instructions.push({type:"LoadLocal", slot})
+
         }
     }
 

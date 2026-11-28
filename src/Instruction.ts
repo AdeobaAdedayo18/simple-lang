@@ -1,8 +1,17 @@
-export type Instruction = PushInt | Add | Sub | Mul | Div
+export type Instruction = PushInt | Add | Sub | Mul | Div | StoreLocal | LoadLocal
 
 interface PushInt{
     type: 'PushInt',
     value: number
+}
+
+interface LoadLocal{
+    type:"LoadLocal",
+    slot:number
+}
+interface StoreLocal{
+    type:"StoreLocal",
+    slot:number
 }
 
 interface Add{

@@ -1,80 +1,105 @@
 import { Token, TokenType } from "./Token";
 
-export class Lexer{
+export class Lexer {
+  private tokens: Token[] = [];
+  private currentPosition: number = 0;
+  private input: string = "";
+  constructor(input: string) {
+    this.input = input;
+  }
 
-    private tokens: Token[] = [];
-    private currentPosition: number = 0;
-    private input:string = ""
-    constructor(input:string){
-        this.input = input;
+  private advance(): string {
+    let returnCharacter = this.input.charAt(this.currentPosition);
+    this.currentPosition++;
+    return returnCharacter;
+  }
+
+  private isAtEnd(): boolean {
+    return this.currentPosition >= this.input.length;
+  }
+
+  private peek(): string {
+    if (this.isAtEnd()) {
+      return "d";
     }
 
-    private advance(): string{
-        let returnCharacter = this.input.charAt(this.currentPosition)
-        this.currentPosition++
-        return returnCharacter 
+    return this.input[this.currentPosition] ?? "";
+  }
 
+  private scanNumber() {
+    console.log("Seen this number: " + this.tokens[this.currentPosition]);
+
+    const startingPositionOfNumber = this.currentPosition - 1;
+    while (Number.isInteger(parseInt(this.peek()))) {
+      console.log("Seen this while peeking: " + this.peek());
+
+      this.advance();
+    }
+    this.tokens.push(
+      new Token(
+        TokenType.NUMBER,
+        this.input.substring(startingPositionOfNumber, this.currentPosition),
+      ),
+    );
+  }
+  private scanIdentifier() {
+    const startingPosition = this.currentPosition - 1;
+    while (this.peek().toLocaleLowerCase().match(/[a-z]/i)) {
+      this.advance();
     }
 
-    private isAtEnd(): boolean{
-        return this.currentPosition >= this.input.length
+    let literal = this.input.substring(startingPosition, this.currentPosition);
+    if (literal === "let") {
+      this.tokens.push(new Token(TokenType.LET));
+    }else {
+        this.tokens.push(new Token(TokenType.IDENTIFIER, literal))
     }
+  }
+  private scanNextToken() {
+    let currentCharacter: string = this.advance();
 
-    private peek():string{
-        if(this.isAtEnd()){
-            return 'd';
-        }
+    if (currentCharacter == "=") {
+      this.tokens.push(new Token(TokenType.EQUAL));
+    } else if (currentCharacter == ";") {
+      this.tokens.push(new Token(TokenType.SEMICOLON));
+    } else if (currentCharacter === "(") {
+      this.tokens.push(new Token(TokenType.OPEN_PARANTHESIS));
+    } else if (currentCharacter === ")") {
+      this.tokens.push(new Token(TokenType.CLOSE_PARENTHESIS));
+    } else if (currentCharacter === "+") {
+      this.tokens.push(new Token(TokenType.PLUS));
+    } else if (currentCharacter === "-") {
+      this.tokens.push(new Token(TokenType.MINUS));
+    } else if (currentCharacter === "*") {
+      this.tokens.push(new Token(TokenType.STAR));
+    } else if (currentCharacter === "/") {
+      this.tokens.push(new Token(TokenType.SLASH));
+    } else if (Number.isInteger(parseInt(currentCharacter))) {
+      this.scanNumber();
+    } else if (
+      currentCharacter == " " ||
+      currentCharacter == "\n" ||
+      currentCharacter == "\t" ||
+      currentCharacter == "/r"
+    ) {
+      //Ignore whitespace
+    } else if (
+      currentCharacter &&
+      currentCharacter.toLowerCase().match(/[a-z]/i)
+    ) {
+      this.scanIdentifier();
+    } else {
+      console.log(`Unexpected erro: ${currentCharacter}`);
 
-        return this.input[this.currentPosition] ?? ""
-
+      throw new Error(`Unexpected erro: ${currentCharacter}`);
     }
-
-    private scanNumber(){
-        console.log("Seen this number: "+ this.tokens[this.currentPosition]);
-        
-        const startingPositionOfNumber = this.currentPosition-1;
-        while(Number.isInteger(parseInt(this.peek()))){
-                    console.log("Seen this while peeking: "+this.peek());
-
-            this.advance();
-        }
-        this.tokens.push(new Token(TokenType.NUMBER, this.input.substring(startingPositionOfNumber, this.currentPosition)))
+  }
+  //Top level function for taking the input and finding all of the tokens, handling whitespace
+  scanTokens(): Token[] {
+    while (!this.isAtEnd()) {
+      this.scanNextToken();
     }
-    private scanNextToken(){
-        let currentCharacter:string = this.advance()
-        if(currentCharacter === '('){
-            this.tokens.push(new Token(TokenType.OPEN_PARANTHESIS))
-        }else if(currentCharacter === ')'){
-            this.tokens.push(new Token(TokenType.CLOSE_PARENTHESIS))
-        }
-        else if(currentCharacter === '+'){
-            this.tokens.push(new Token(TokenType.PLUS))
-        }
-        else if(currentCharacter === '-'){
-            this.tokens.push(new Token(TokenType.MINUS))
-        }
-        else if(currentCharacter === '*'){
-            this.tokens.push(new Token(TokenType.STAR))
-        }
-        else if(currentCharacter === '/'){
-            this.tokens.push(new Token(TokenType.SLASH))
-        
-        }else if(Number.isInteger(parseInt(currentCharacter))){
-            this.scanNumber()
-        }else if (currentCharacter == ' ' || currentCharacter == '\n' || currentCharacter == '\t'||currentCharacter == '/r'){
-            //Ignore whitespace
-        }else{
-            console.log(`Unexpected erro: ${currentCharacter}`);
-            
-            throw new Error(`Unexpected erro: ${currentCharacter}`)
-        }
-    }
-    //Top level function for taking the input and finding all of the tokens, handling whitespace
-    scanTokens(): Token[]{
-        while(!this.isAtEnd()){
-            this.scanNextToken()
-        }
-        this.tokens.push(new Token(TokenType.END_OF_FILE))
-        return this.tokens
-    }
+    this.tokens.push(new Token(TokenType.END_OF_FILE));
+    return this.tokens;
+  }
 }
