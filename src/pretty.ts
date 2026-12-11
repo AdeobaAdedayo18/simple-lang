@@ -16,6 +16,15 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
         console.log(`${padding} VarUpdate name ${stmt.name}`);
         prettyPrint(stmt.value, indent+1)
         
+    }else if(stmt.type === "IfStmt"){
+        console.log(`${padding} IF statement`);
+        console.log(`${padding} Condition`);
+        prettyPrint(stmt.condition, indent+2);
+        console.log(`${padding} Body`);
+        stmt.body.forEach((bodyStatement)=>{
+            prettyPrintStmt(bodyStatement, indent+2)
+        })
+        
     }
 } 
 export const prettyPrint=(expr: Expr, indent:number)=>{

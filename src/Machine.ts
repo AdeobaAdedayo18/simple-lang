@@ -9,18 +9,25 @@ interface CallFrame{
 
 export class Machine {
   private stack: number[] = []
+  private callStack: CallFrame[] = []
 
   constructor() {}
    
   run(instructions: Instruction[]): number[] {
-    let activeLocals:number[] = []
-    for(const instruction of instructions) {
-      this.execute(instruction, activeLocals)
+    this.stack = []
+    this.callStack = []
+    let activeLocals:Array<number | null> = []
+    let instructionPointer:number = 0
+
+    while(instructionPointer < instructions.length){
+      const nextInstructionPointer:number|null = this.execute(instructions[instructionPointer]!, activeLocals, instructionPointer+1, (restoredLocals:Array<number | null>)=>{activeLocals = restoredLocals});
+      instructionPointer = nextInstructionPointer ?? instructionPointer+1;
     }
+
     return this.stack
   }
 
-  private execute(instruction: Instruction, activeLocals:number[]) {
+  private execute(instruction: Instruction, activeLocals:Array<number | null>, nextInstructionPointer:number, restoreLocals: (locals: Array<number | null>)=> void):number|null {
     if (instruction.type === "PushInt") {
       this.stack.push(instruction.value)
     } else if (instruction.type === "Add") {
@@ -61,7 +68,17 @@ export class Machine {
       this.storeLocal(activeLocals, instruction.slot, this.pop())
     }else if(instruction.type ==="LoadLocal"){
       this.stack.push(this.loadLocal(activeLocals, instruction.slot))
+
     }
+
+    else if(instruction.type ==="JumpIfFalse"){
+      const condition = this.pop()
+      if(condition === 0){
+        return instruction.target
+      }
+    }
+
+    return null
   }
 
   private storeLocal(activeLocals: (number | null)[], slot:number, value:number){
@@ -71,7 +88,7 @@ export class Machine {
 
     activeLocals[slot] = value;
   }
-  private loadLocal(activeLocals: number[] | null, slot:number):number{
+  private loadLocal(activeLocals: Array<number | null>, slot:number):number{
     if(slot >= activeLocals?.length! || activeLocals![slot]==null){
       throw new Error("Undefined local slot "+slot)
     }

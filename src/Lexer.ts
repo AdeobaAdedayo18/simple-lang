@@ -66,7 +66,10 @@ export class Lexer {
     }
 
     let literal = this.input.substring(startingPosition, this.currentPosition);
-    if (literal === "let") {
+    if(literal === "if"){
+      this.tokens.push(new Token(TokenType.IF))
+    }
+    else if (literal === "let") {
       this.tokens.push(new Token(TokenType.LET));
     }else if(literal==="update"){
       this.tokens.push(new Token(TokenType.UPDATE))
@@ -78,8 +81,13 @@ export class Lexer {
   }
   private scanNextToken() {
     let currentCharacter: string = this.advance();
-
-    if (currentCharacter == "=") {
+    if(currentCharacter == "{"){
+      this.tokens.push(new Token(TokenType.OPEN_BRACE))
+    }
+    else if(currentCharacter == "}"){
+      this.tokens.push(new Token(TokenType.CLOSE_BRACE))
+    }
+    else if (currentCharacter == "=") {
       this.tokens.push(new Token(TokenType.EQUAL));
     } else if (currentCharacter == ";") {
       this.tokens.push(new Token(TokenType.SEMICOLON));

@@ -45,6 +45,26 @@ export class Compiler{
             const slot = this.locals[stmt.name]!            
             instructions.push({type:"StoreLocal", slot})
         }
+
+/*      instructions before the if statement  
+        instructions needed to evaluate the condition of the if statement
+        jump if false instruction
+        instructions for each statement in the body of the if-statement{..}
+        target jump location
+        
+*/
+        if(stmt.type === "IfStmt"){
+            this.emit(stmt.condition, instructions)
+            const jumpInstructionIndex:number = instructions.length
+
+            instructions.push({type:"JumpIfFalse", target:999})
+
+            stmt.body.forEach((bodyStatement:Stmt) => {
+                this.emitStmt(bodyStatement, instructions)
+            });
+            const realJumpLocation:number = instructions.length
+            instructions[jumpInstructionIndex] = {type:"JumpIfFalse", target: realJumpLocation}
+        }
     }
 
     private emit(expr:Expr, instructions: Instruction[]){

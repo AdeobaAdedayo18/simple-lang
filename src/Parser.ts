@@ -8,11 +8,12 @@
  * statement -> "let" identifier "=" expression ";" | 
  *               cexpression ';' |
  *               "update" identifier "to" expression ";"
+ *               "if" "(" cexpression ")" "{" statement* "}" ";"
  * identifier -> [a-z][a-z]*
  * 
  * start symbol = statement
  *  
- * 5 + 2 < 6*4
+ * 
  */
 import { Expr } from "./Expr";
 import { Stmt } from "./Stmt";
@@ -51,10 +52,40 @@ export class Parser {
     if(this.match([TokenType.LET])){
       return this.parseVarDeclaration()
     }else if(this.match([TokenType.UPDATE])){
+
       return this.parseUpdateDeclaration()
-    }else{
+    }else if (this.match([TokenType.IF])){
+      return this.parseIfStatement()
+    }
+    else{
       return this.parseExpressionStatement()
     }
+  }
+
+
+  private parseIfStatement(): Stmt{
+    this.consume(TokenType.OPEN_PARANTHESIS, "Expected ( after if")
+    const condition:Expr = this.parseCExpression();
+
+    this.consume(TokenType.CLOSE_PARENTHESIS, "Expected ) after if")
+
+    this.consume(TokenType.OPEN_BRACE, "Expected { after )")
+
+    const body: Stmt[]=[]
+    while(!this.check(TokenType.CLOSE_BRACE) && !this.isAtEnd()){
+      body.push(this.parseStatement())
+    }
+
+    this.consume(TokenType.CLOSE_BRACE, "Expected } to end an if statement body")
+
+    this.consume(TokenType.SEMICOLON, "Expected ; to end an if statement")
+
+    return{
+      type:"IfStmt",
+      body: body,
+      condition
+    }
+    
   }
 
   private parseVarDeclaration():Stmt{
@@ -73,6 +104,8 @@ export class Parser {
     this.consume(TokenType.TO, "Expected 'to' sign after variable name when using update")
     const value:Expr = this.parseExpression();
     this.consume(TokenType.SEMICOLON, "Expected ; following variable update")
+    console.log("Done with update");
+    
     return {
       type: "UpdateVarStmt",
       name,
@@ -186,7 +219,7 @@ export class Parser {
     }
 
     throw new Error(
-      "Unable to parse factor, expected a number or open parenthesis",
+      "Unable to parse factor, expected a number or open parenthesis on " + this.tokens[this.currentPosition]?.type,
     );
   }
 

@@ -1,4 +1,4 @@
-export type Instruction = PushInt | Add | Sub | Mul | Div | StoreLocal | LoadLocal | LessThan | LessThanEqual | GreaterThan | GreaterThanEqual
+export type Instruction = PushInt | Add | Sub | Mul | Div | StoreLocal | LoadLocal | LessThan | LessThanEqual | GreaterThan | GreaterThanEqual | JumpIfFalse
 
 interface PushInt{
     type: 'PushInt',
@@ -12,6 +12,10 @@ interface LoadLocal{
 interface StoreLocal{
     type:"StoreLocal",
     slot:number
+}
+interface JumpIfFalse{
+    type:"JumpIfFalse",
+    target:number
 }
 
 interface LessThan{
