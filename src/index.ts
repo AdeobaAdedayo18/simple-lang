@@ -9,8 +9,8 @@ import { Token } from "./Token";
 
 // const source:string = "6+(4*2)/5-3*(4+(4*4+5))";
 // const source:string = "8+6*3-(10/2+4)*2";
-const source:string = "let x = 5*2 ;update x to x  + 2; update x to x  *  3; x;";
-// const source:string = "++++++++++-----------";
+// const source:string = "let x = 5*2 ;update x to x  + 2; update x to x  *  3; x;";
+const source:string = "(5) < 4;";
 // const source:string = "1+2+3+4";
 const tokens:Token[] = new Lexer(source).scanTokens();
 

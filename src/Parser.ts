@@ -1,18 +1,18 @@
 /**
+ * cexpression -> expression (("<" | ">" | "=<"|">=") expression)?
  * E -> T('+'|'-' T)*
  * T -> F('*' | '/' F)*
- * F -> INTEGER | '(' E ')'
+ * F -> INTEGER | '(' E ')' | identifier 
  * 
  * program -> statement*
  * statement -> "let" identifier "=" expression ";" | 
- *               expression ';' |
+ *               cexpression ';' |
  *               "update" identifier "to" expression ";"
  * identifier -> [a-z][a-z]*
  * 
  * start symbol = statement
  *  
- * let x = 1+2*4
- * 1+2*x
+ * 5 + 2 < 6*4
  */
 import { Expr } from "./Expr";
 import { Stmt } from "./Stmt";
@@ -81,12 +81,27 @@ export class Parser {
   }
 
   private parseExpressionStatement():Stmt{
-    const expression:Expr = this.parseExpression();
+    const expression:Expr = this.parseCExpression();
     this.consume(TokenType.SEMICOLON, "Expected ; following expression statment")
     return {
       type:"ExpressionStmt",
       expression
     }
+  }
+
+  private parseCExpression(): Expr{
+    let workingExpression:Expr = this.parseExpression()
+
+    if(this.match([TokenType.GREATER_THAN, TokenType.GREATER_THAN_EQUAL, TokenType.LESS_THAN, TokenType.LESS_THAN_EQAUL])){
+      const operator = this.previous()
+      const parsedExpression:Expr = this.parseExpression()
+      workingExpression = {
+        type:"Binary",
+        left: workingExpression, operator, right: parsedExpression
+      }
+      
+    }
+    return workingExpression
   }
 
   private parseExpression(): Expr {

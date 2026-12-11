@@ -40,6 +40,25 @@ export class Lexer {
       ),
     );
   }
+
+  private scanRelationalOperator(){
+    const startingPosition = this.currentPosition-1;
+    while (this.peek().toLocaleLowerCase().match(/=/i)) {
+      this.advance();
+    }
+
+    let operator = this.input.substring(startingPosition, this.currentPosition)
+    if (operator === ">=") {
+      this.tokens.push(new Token(TokenType.GREATER_THAN_EQUAL));
+    }else if(operator==="<="){
+      this.tokens.push(new Token(TokenType.LESS_THAN_EQAUL))
+    }else if(operator === ">"){
+      this.tokens.push(new Token(TokenType.GREATER_THAN))
+    }else if(operator === "<"){
+      this.tokens.push(new Token(TokenType.LESS_THAN))
+    }
+
+  }
   private scanIdentifier() {
     const startingPosition = this.currentPosition - 1;
     while (this.peek().toLocaleLowerCase().match(/[a-z]/i)) {
@@ -74,9 +93,15 @@ export class Lexer {
       this.tokens.push(new Token(TokenType.MINUS));
     } else if (currentCharacter === "*") {
       this.tokens.push(new Token(TokenType.STAR));
-    } else if (currentCharacter === "/") {
+    } 
+    else if (currentCharacter === "/") {
       this.tokens.push(new Token(TokenType.SLASH));
-    } else if (Number.isInteger(parseInt(currentCharacter))) {
+    } 
+    else if (currentCharacter === "<" || currentCharacter===">") {
+      this.scanRelationalOperator();
+    } 
+    
+    else if (Number.isInteger(parseInt(currentCharacter))) {
       this.scanNumber();
     } else if (
       currentCharacter == " " ||

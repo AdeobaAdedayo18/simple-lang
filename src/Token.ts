@@ -34,7 +34,11 @@ export enum TokenType{
     EQUAL="equal",
     SEMICOLON="semicolon",
     UPDATE="update",
-    TO="to"
+    TO="to",
+    LESS_THAN ="lessthan",
+    LESS_THAN_EQAUL ="lessthanequal",
+    GREATER_THAN="greaterthan",
+    GREATER_THAN_EQUAL="greaterthanequal"
 }
 
 export class Token{

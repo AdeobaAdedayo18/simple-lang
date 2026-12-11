@@ -74,8 +74,21 @@ export class Compiler{
             return {type:"Sub"}
         }else if(operator.type === TokenType.STAR){
             return {type:"Mul"}
-        }else if(operator.type === TokenType.SLASH){
+        }
+        else if(operator.type === TokenType.SLASH){
             return {type:"Div"}
+        }
+        else if(operator.type === TokenType.LESS_THAN){
+            return {type:"LessThan"}
+        }
+        else if(operator.type === TokenType.LESS_THAN_EQAUL){
+            return {type:"LessThanEqual"}
+        }
+        else if(operator.type === TokenType.GREATER_THAN){
+            return {type:"GreaterThan"}
+        }
+        else if(operator.type === TokenType.GREATER_THAN_EQUAL){
+            return {type:"GreaterThanEqual"}
         }else{
             throw new Error(`Invalid operator ${operator}`)
         }

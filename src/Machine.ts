@@ -39,7 +39,25 @@ export class Machine {
       const right = this.pop()
       const left = this.pop()
       this.stack.push(left / right)
-    }else if (instruction.type == "StoreLocal"){
+    } else if (instruction.type === "LessThan") {
+      const right = this.pop()
+      const left = this.pop()
+      left < right ? this.stack.push(1):this.stack.push(0)
+    }  else if (instruction.type === "LessThanEqual") {
+      const right = this.pop()
+      const left = this.pop()
+      left <= right ? this.stack.push(1):this.stack.push(0)
+    } else if (instruction.type === "GreaterThan") {
+      const right = this.pop()
+      const left = this.pop()
+      left > right ? this.stack.push(1):this.stack.push(0)
+    } else if (instruction.type === "GreaterThanEqual") {
+      const right = this.pop()
+      const left = this.pop()
+      left >= right ? this.stack.push(1):this.stack.push(0)
+    }
+    
+    else if (instruction.type == "StoreLocal"){
       this.storeLocal(activeLocals, instruction.slot, this.pop())
     }else if(instruction.type ==="LoadLocal"){
       this.stack.push(this.loadLocal(activeLocals, instruction.slot))
