@@ -25,6 +25,20 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
             prettyPrintStmt(bodyStatement, indent+2)
         })
         
+    }else if(stmt.type === "FunDeclarationStmt"){
+        console.log(`${padding}FunctionDeclaration named ${stmt.name}`);
+        console.log(`${padding}Parameters:`);
+        stmt.parameters.forEach(p=> console.log(`${padding} ${p}`));
+        
+        console.log(`${padding}Body:`);
+        stmt.body.forEach(item=>prettyPrintStmt(item, indent+2))
+        
+        
+        
+    }else if(stmt.type === "ReturnStmt"){
+        console.log(`${padding}ReturnStmt`);
+        prettyPrint(stmt.value, indent+1)
+        
     }
 } 
 export const prettyPrint=(expr: Expr, indent:number)=>{
@@ -39,5 +53,13 @@ export const prettyPrint=(expr: Expr, indent:number)=>{
     }else if(expr.type === "Variable"){
       console.log(`${padding}Variable named ${expr.name}`);
       
+    }else if(expr.type === "FunctionCall"){
+        console.log(`${padding} FunctionCall to ${expr.name}`);
+        console.log(`${padding} Args:`);
+        expr.arguments.forEach(
+            (currArg:Expr) => prettyPrint(currArg, indent+2)
+        )
+        
+        
     }
 }

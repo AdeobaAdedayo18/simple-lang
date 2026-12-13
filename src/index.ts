@@ -1,4 +1,4 @@
-import { Compiler } from "./Compiler";
+import { Compiler, CompileResult } from "./Compiler";
 import { Instruction } from "./Instruction";
 import { Lexer } from "./Lexer";
 import { Machine } from "./Machine";
@@ -29,17 +29,29 @@ program.forEach(currentStmt => {
 
 
 
-const instructions:Instruction[] = new Compiler().compile(program)
-instructions.forEach((instruction, index)=>{
+const result:CompileResult = new Compiler().compile(program)
+result.instructions.forEach((instruction, index)=>{
     console.log(instruction);
     
 })
 
-const finalStack:number[] = new Machine().run(instructions)
+const finalStack:number[] = new Machine().run(result.instructions)
 console.log("Final Stack:", finalStack);
 
 
 
+// const x =10;
+
+// function add(a:number,b:number){
+//   const x=50;
+//   return a+b+x;
+// }
+
+
+
+// console.log(
+// (add(add(10,2),2)
+// ))
  
 
 

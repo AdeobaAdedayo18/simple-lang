@@ -41,7 +41,12 @@ export enum TokenType{
     GREATER_THAN_EQUAL="greaterthanequal",
     OPEN_BRACE="openbrace",
     CLOSE_BRACE="closebrace",
-    IF="if"
+    IF="if",
+    FUN="function",
+    INVOKE="invoke",
+    COMMA="comma",
+    RETURN="return",
+    
 }
 
 export class Token{

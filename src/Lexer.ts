@@ -73,9 +73,20 @@ export class Lexer {
       this.tokens.push(new Token(TokenType.LET));
     }else if(literal==="update"){
       this.tokens.push(new Token(TokenType.UPDATE))
-    }else if(literal === "to"){
+    }
+    else if(literal === "to"){
       this.tokens.push(new Token(TokenType.TO))
-    }else {
+    }
+    else if(literal === "fun"){
+      this.tokens.push(new Token(TokenType.FUN))
+    }
+    else if(literal === "invoke"){
+      this.tokens.push(new Token(TokenType.INVOKE))
+    }
+    else if(literal === "return"){
+      this.tokens.push(new Token(TokenType.RETURN))
+    }
+    else {
         this.tokens.push(new Token(TokenType.IDENTIFIER, literal))
     }
   }
@@ -86,6 +97,9 @@ export class Lexer {
     }
     else if(currentCharacter == "}"){
       this.tokens.push(new Token(TokenType.CLOSE_BRACE))
+    }
+    else if(currentCharacter == ","){
+      this.tokens.push(new Token(TokenType.COMMA))
     }
     else if (currentCharacter == "=") {
       this.tokens.push(new Token(TokenType.EQUAL));

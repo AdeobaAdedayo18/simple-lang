@@ -2,13 +2,30 @@
  * cexpression -> expression (("<" | ">" | "=<"|">=") expression)?
  * E -> T('+'|'-' T)*
  * T -> F('*' | '/' F)*
- * F -> INTEGER | '(' E ')' | identifier 
+ * F -> INTEGER | '(' E ')' | identifier | invocation
+ * 
+ * invocation -> "invoke" identifier "(" params? ")"
+ * params -> expression ("," expression)*
  * 
  * program -> statement*
- * statement -> "let" identifier "=" expression ";" | 
- *               cexpression ';' |
- *               "update" identifier "to" expression ";"
- *               "if" "(" cexpression ")" "{" statement* "}" ";"
+ * 
+ * statement -> variableDeclarationStatement | 
+ *               expressionStatement | 
+ *               variableUpdateStatement |
+ *               IfStatement  |
+ *               functionDeclarationStatement | 
+ *               returnStatement
+ * 
+ * returnStatement -> "return" cexpression ";"
+ * functionDeclaration Statement -> "fun" indentifier "(" args? ")" "{" statements* "}"
+ * variableDeclarationStatement -> "let" identifier "=" expression ";" | 
+ * expressionStatement          ->     cexpression ';' |
+ * variableUpdateStatement      ->      "update" identifier "to" expression ";"
+ * ifStatement                  ->       "if" "(" cexpression ")" "{" statement* "}" ";"
+ * args -> identifier ("," identifier)*
+ * 
+ * 
+ * 
  * identifier -> [a-z][a-z]*
  * 
  * start symbol = statement
@@ -38,7 +55,7 @@ export class Parser {
     this.log("parse() Top level public parse function called");
     let statements: Stmt[] = [];
     while(!this.isAtEnd()){
-      statements.push(this.parseStatement())
+      statements.push(this.parseTopLevelStatement())
     }
     this.log("parse() done parsing expxression, verifying EOF exists");
     this.consume(
@@ -48,8 +65,18 @@ export class Parser {
     return statements;
   }
 
+  parseTopLevelStatement(): Stmt{
+    if(this.match([TokenType.FUN])){
+      return this.parseFunctionDeclaration()
+    }
+    return this.parseStatement()
+  }
+
   parseStatement(): Stmt{
-    if(this.match([TokenType.LET])){
+
+    if(this.match([TokenType.RETURN])){
+      return this.parseReturnStatement()
+    }else if(this.match([TokenType.LET])){
       return this.parseVarDeclaration()
     }else if(this.match([TokenType.UPDATE])){
 
@@ -63,6 +90,45 @@ export class Parser {
   }
 
 
+
+  private parseFunctionDeclaration():Stmt{
+    const name = this.consume(TokenType.IDENTIFIER, "Function needs a name").literal
+    this.consume(TokenType.OPEN_PARANTHESIS, "Expected ( in function definition")
+
+    const parameters: string[] = []
+    while(!this.check(TokenType.CLOSE_PARENTHESIS)){
+      parameters.push(this.consume(TokenType.IDENTIFIER, "Expected identifier").literal)
+      while(this.match([TokenType.COMMA])){
+        parameters.push(this.consume(TokenType.IDENTIFIER, "Expected identifier").literal)
+      }
+    }
+    this.consume(TokenType.CLOSE_PARENTHESIS, "Expected ) in function definition")
+
+    this.consume(TokenType.OPEN_BRACE,"Expected { ")
+
+    const body: Stmt[] = []
+    while(!this.check(TokenType.CLOSE_BRACE) && !this.isAtEnd()){
+      body.push(this.parseStatement())
+    }
+    this.consume(TokenType.CLOSE_BRACE,"Expected } ")
+    return {
+      type:"FunDeclarationStmt",
+      body:body,
+      name:name,
+      parameters: parameters
+
+    }
+
+  }
+
+  private parseReturnStatement():Stmt{
+    const value:Expr = this.parseCExpression()
+    this.consume(TokenType.SEMICOLON, "Expected ; ")
+    return {
+      type:"ReturnStmt",
+      value:value
+    }
+  }
   private parseIfStatement(): Stmt{
     this.consume(TokenType.OPEN_PARANTHESIS, "Expected ( after if")
     const condition:Expr = this.parseCExpression();
@@ -215,6 +281,28 @@ export class Parser {
       return {
         type:"Variable",
         name: this.previous().literal
+      }
+    }
+
+    if(this.match([TokenType.INVOKE])){
+      const name:string = this.consume(TokenType.IDENTIFIER, "Expected identifier").literal
+
+      const args:Expr[] = []
+
+      this.consume(TokenType.OPEN_PARANTHESIS, "Expected (")
+      while(!this.check(TokenType.CLOSE_PARENTHESIS)){
+        args.push(this.parseCExpression())
+
+        while(this.match([TokenType.COMMA])){
+          args.push(this.parseCExpression())
+        }
+      }
+      this.consume(TokenType.CLOSE_PARENTHESIS, "Expected )")
+      
+      return{
+        type:"FunctionCall",
+        arguments: args,
+        name:name
       }
     }
 
