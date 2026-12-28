@@ -70,7 +70,6 @@ export class Machine {
       this.stack.push(this.loadLocal(activeLocals, instruction.slot))
 
     }
-
     else if(instruction.type ==="JumpIfFalse"){
       const condition = this.pop()
       if(condition === 0){

@@ -1,4 +1,5 @@
 import { Compiler, CompileResult } from "./Compiler";
+import { FunctionDefinition } from "./FunctionDefinition";
 import { Instruction } from "./Instruction";
 import { Lexer } from "./Lexer";
 import { Machine } from "./Machine";
@@ -35,24 +36,15 @@ result.instructions.forEach((instruction, index)=>{
     
 })
 
+console.log("==========Function Bodies====");
+
+
+
+console.log("=============");
+
+
 const finalStack:number[] = new Machine().run(result.instructions)
 console.log("Final Stack:", finalStack);
-
-
-
-// const x =10;
-
-// function add(a:number,b:number){
-//   const x=50;
-//   return a+b+x;
-// }
-
-
-
-// console.log(
-// (add(add(10,2),2)
-// ))
- 
 
 
 
