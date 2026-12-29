@@ -1,5 +1,5 @@
+import { CompileResult } from "./CompileResult";
 import { Expr } from "./Expr";
-import { FunctionDefinition } from "./FunctionDefinition";
 import { Instruction } from "./Instruction";
 import { Stmt } from "./Stmt";
 import { Token, TokenType } from "./Token";
@@ -11,11 +11,6 @@ export interface LocalDict{
 interface FunctionParameterDict{
     [key:string]:string[]
 }
-interface FunctionDict{
-    [key:string]:FunctionDefinition
-}
-
-
 
 interface LocalContext{
     locals:LocalDict
@@ -23,24 +18,33 @@ interface LocalContext{
     isFunctionBody: boolean   
 }
 
-export interface CompileResult{
-    instructions: Instruction[]
-    functions: FunctionDict
 
+interface FunctionSignature{
+    parameters: string[]
+    address:number 
+}
+
+interface PendingFunctionCall{
+    name:string;
+    instructionIndex:number
+    arity:number
 }
 
 
 export class Compiler{
 
     constructor(){}
-    private functionParameters:FunctionParameterDict = {}
-    private functions: FunctionDict = {}
+
+    private functionSignatures: Record<string, FunctionSignature> = {}
+    private pendingFunctionCalls: PendingFunctionCall[] = []
+    
 
 
 
     compile(statements: Stmt[]): CompileResult{
         const mainContext: LocalContext= {locals:{}, nextLocalSlot:0, isFunctionBody:false}
         let instructions:Instruction[] = []
+        instructions.push({type:"Jump", target:999})
 
         //Register function declaration
         statements.forEach(statement=>{
@@ -48,14 +52,17 @@ export class Compiler{
                 this.registerSignature(statement)
             }
         })
-
-
+                
+        
         //Parse function bodies
         statements.forEach(statement=>{
             if(statement.type =="FunDeclarationStmt"){
-                this.emitFunctionDeclaration(statement)
+                this.setFunctionAddress(statement.name, instructions.length)
+                this.emitFunctionDeclaration(statement, instructions)
             }
         })
+
+        instructions[0] = {type:"Jump", target: instructions.length}
 
 
         statements.forEach(statement => {
@@ -63,63 +70,76 @@ export class Compiler{
                 this.emitStmt(statement, instructions, mainContext)        
             }
         });
-        return {instructions: instructions, functions: this.functions}
+ 
+        this.patchFunctionCalls(instructions)
+        return {instructions}
     }
 
 
-private emitFunctionDeclaration(stmt: Stmt){
-    if(stmt.type === "FunDeclarationStmt"){
-        if(stmt.body[-1]?.type !== "ReturnStmt"){
-            throw new Error("Functions need to end with a return statement.")
-        }
-
-        const functionInstructions: Instruction[] = []
-        const functionContext:LocalContext = {locals:{}, nextLocalSlot:0, isFunctionBody:true}
-
-        stmt.parameters.forEach((parameter:string)=>{
-            if(functionContext.locals[parameter] != undefined){
-                throw new Error("Duplicate param definition")
+    private patchFunctionCalls(instructions: Instruction[]){
+        this.pendingFunctionCalls.forEach((pendingCall: PendingFunctionCall)=>{
+            const signature = this.functionSignatures[pendingCall.name]
+            if(!signature){
+                throw new Error("Unreachable")
             }
 
-            const slot = functionContext.nextLocalSlot
-            functionContext.nextLocalSlot++
-
-            functionContext.locals[parameter] = slot
+            instructions[pendingCall.instructionIndex] = {type:"Call", name: signature.address, arity:pendingCall.arity }
         })
+    }
 
 
-        stmt.body.forEach(bodyStatement=>{
-            this.emitStmt(bodyStatement, functionInstructions, functionContext)
-        })
+    private setFunctionAddress(name:string, address:number){
+        const signature:FunctionSignature = this.functionSignatures[name]!
+        if(!signature){
+            throw new Error("Shouldn't be possible");
+        }
 
-        this.functions[stmt.name] = {
-            name:stmt.name,
-            parameters:stmt.parameters,
-            instructions:functionInstructions
+        signature.address = address
+    }
+
+    private emitFunctionDeclaration(stmt: Stmt, instructions:Instruction[]){
+        if(stmt.type === "FunDeclarationStmt"){
+            if(stmt.body.at(-1)?.type != "ReturnStmt"){
+                throw new Error("Functions need to end with a return statement.")
+            }
+
+            const functionContext:LocalContext = {locals:{}, nextLocalSlot:0, isFunctionBody:true}
+
+            stmt.parameters.forEach((parameter:string)=>{
+                if(functionContext.locals[parameter] != undefined){
+                    throw new Error("Duplicate param definition")
+                }
+
+                const slot = functionContext.nextLocalSlot
+                functionContext.nextLocalSlot++
+
+                functionContext.locals[parameter] = slot
+            })
+
+
+            stmt.body.forEach(bodyStatement=>{
+                this.emitStmt(bodyStatement, instructions, functionContext)
+            })
         }
     }
-}
-
 
     private registerSignature(stmt: Stmt){
         if(stmt.type == "FunDeclarationStmt"){
-            if(this.functionParameters[stmt.name] != undefined){
-                throw new Error("Duplicate function declaration "+stmt.name)
+            if(this.functionSignatures[stmt.name] != undefined){
+                throw new Error("Duplicate function declaration ")
             }
 
             const seenParameters:string[] = []
             stmt.parameters.forEach((parameter:string)=>{
                 if(seenParameters.includes(parameter)){
                     throw new Error("Duplicate param definition in function")
-                }
-
-                //TODO: Check if this part is needed
-                seenParameters.push(parameter)
-
-                
+                }                
             })
 
-            this.functionParameters[stmt.name] = stmt.parameters
+
+
+            this.functionSignatures[stmt.name] = {address: -1, parameters: stmt.parameters}
+            
         }
     }
 
@@ -205,21 +225,29 @@ private emitFunctionDeclaration(stmt: Stmt){
         }
 
         if(expr.type === "FunctionCall"){
-            const parameters = this.functionParameters[expr.name]
-
-            if(parameters == undefined){
-                throw new Error("Calling unknown function")
+            const signature:FunctionSignature|undefined = this.functionSignatures[expr.name]
+            if(!signature){
+                throw new Error("Calling unkown functin")
             }
-            if(parameters.length !== expr.arguments.length){
-                throw new Error("FUnction expected a different number of args than it received")
+
+            if(signature.parameters.length !== expr.arguments.length){
+                throw new Error("Function expected a different number of args than it received")
 
             }
 
             expr.arguments.forEach(argument => {
                 this.emit(argument, instructions, context)
+                console.log(`Argument ${JSON.stringify(argument)}`);
+                
             });
 
-            instructions.push({type:"Call", name: expr.name, arity: arguments.length})
+            if(signature.address > 0){
+                instructions.push({type:"Call", name: signature.address, arity: signature.parameters.length})
+            }else{
+                this.pendingFunctionCalls.push({name: expr.name, instructionIndex:instructions.length, arity: expr.arguments.length})
+                instructions.push({type:"Call", name: 999, arity:999})
+            } 
+
 
 
 

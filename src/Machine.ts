@@ -3,7 +3,7 @@ import { Instruction } from "./Instruction"
 
 interface CallFrame{
   returnAddress:number,
-  locals: number[]
+  locals: Array<number|null>
 
 }
 
@@ -70,15 +70,34 @@ export class Machine {
       this.stack.push(this.loadLocal(activeLocals, instruction.slot))
 
     }
+    else if(instruction.type ==="Jump"){
+      return instruction.target
+    }
     else if(instruction.type ==="JumpIfFalse"){
       const condition = this.pop()
       if(condition === 0){
         return instruction.target
       }
+    }else if(instruction.type ==="Call"){
+      const callLocals:Array<number|null> = this.createFunctionLocals(instruction.arity)
+      this.callStack.push({returnAddress: nextInstructionPointer, locals: activeLocals})
+      restoreLocals(callLocals)
+      return instruction.name
+    }
+    else if(instruction.type === "Return"){
+      if(this.callStack.length === 0){
+        return null
+      }
+      const frame:CallFrame = this.callStack.pop()!
+      restoreLocals(frame.locals)
+      return frame.returnAddress
+
     }
 
     return null
   }
+
+  
 
   private storeLocal(activeLocals: (number | null)[], slot:number, value:number){
     while(activeLocals?.length! <= slot){
@@ -87,12 +106,29 @@ export class Machine {
 
     activeLocals[slot] = value;
   }
+
   private loadLocal(activeLocals: Array<number | null>, slot:number):number{
     if(slot >= activeLocals?.length! || activeLocals![slot]==null){
       throw new Error("Undefined local slot "+slot)
     }
 
     return activeLocals![slot]!
+  }
+
+  private createFunctionLocals(arity:number): Array<number|null>{
+    const callLocals:Array<number|null> = []
+    const functionArguments: Array<number|null> = []
+
+    for(let i=0; i<arity; i++){
+      functionArguments.push(this.pop())
+    }
+    functionArguments.reverse()
+
+    functionArguments.forEach((argument, index:number)=>{
+      this.storeLocal(callLocals, index, argument!)
+    })
+
+    return callLocals
   }
 
   private pop(): number {
