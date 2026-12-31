@@ -76,11 +76,19 @@ export class Machine {
     }
     else if(instruction.type ==="JumpIfFalse"){
       const condition = this.pop()
-      this.lastCondition = condition
-      if(condition === 0){
+
+      if(this.lastCondition ===1){
+        return instruction.target
+      }else{
+         this.lastCondition = condition
+      }
+
+      if(condition === 0){  
         return instruction.target
       }
-    }else if(instruction.type ==="JumpIfTrue"){
+    }
+    
+    else if(instruction.type ==="JumpIfTrue"){
 
       if(this.lastCondition === 1){
         return instruction.target

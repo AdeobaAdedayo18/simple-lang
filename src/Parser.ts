@@ -90,6 +90,9 @@ export class Parser {
     else if (this.match([TokenType.ELSE])){
       return this.parseElseStatement()
     }
+    else if (this.match([TokenType.ELIF])){
+      return this.parseElifStatement()
+    }
     else{
       return this.parseExpressionStatement()
     }
@@ -150,20 +153,12 @@ export class Parser {
 
     this.consume(TokenType.CLOSE_BRACE, "Expected } to end an if statement body")
 
-    if(this.peek().type != TokenType.ELSE){
-      this.consume(TokenType.SEMICOLON, "Expected else or ; to end an if statement")
-      if(this.peek().type === TokenType.ELSE){
+    if(this.peek().type != TokenType.ELSE && this.peek().type != TokenType.ELIF){      
+      this.consume(TokenType.SEMICOLON, "Expected else or elif or ; to end an if statement")
+      if(this.peek().type === TokenType.ELSE || this.peek().type === TokenType.ELIF){
         throw new Error("You cannot call an else after terminating an if statement with ;")
       }
-    }
-    // if(this.check(TokenType.ELSE)){      
-    //   this.consume(TokenType.ELSE, "Expected else or ; to end an if statement")
-    //   this.parseElseStatement()
-    // }else{
-    //   this.consume(TokenType.SEMICOLON, "Expected else or ; to end an if statement")
-    // }
-    
-
+    }    
 
     return{
       type:"IfStmt",
@@ -173,9 +168,43 @@ export class Parser {
     
   }
 
+
+   private parseElifStatement(): Stmt{
+    if(this.previousStmt?.type != "IfStmt" && this.previousStmt?.type != "ElifStmt"){
+      throw new Error("An elif can only be used after an if or another elif")
+    }
+    this.consume(TokenType.OPEN_PARANTHESIS, "Expected ( after elif")
+    const condition:Expr = this.parseCExpression();
+
+    this.consume(TokenType.CLOSE_PARENTHESIS, "Expected ) after elif")
+
+    this.consume(TokenType.OPEN_BRACE, "Expected { after )")
+
+    const body: Stmt[]=[]
+    while(!this.check(TokenType.CLOSE_BRACE) && !this.isAtEnd()){
+      body.push(this.parseStatement())
+    }
+
+    this.consume(TokenType.CLOSE_BRACE, "Expected } to end an elif statement body")
+
+    if(this.peek().type != TokenType.ELSE && this.peek().type != TokenType.ELIF){
+      this.consume(TokenType.SEMICOLON, "Expected else or elif or ; or to end an elif statement")
+      if(this.peek().type === TokenType.ELSE || this.peek().type === TokenType.ELIF){
+        throw new Error("You cannot call an else or elif after terminating an elif statement with ;")
+      }
+    }    
+
+    return{
+      type:"ElifStmt",
+      body: body,
+      condition
+    }
+    
+  }
+
   private parseElseStatement(): Stmt{
     //Check if the preceding statement was an if
-    if(this.previousStmt?.type != "IfStmt"){
+    if(this.previousStmt?.type != "IfStmt" && this.previousStmt?.type != "ElifStmt"){
       throw new Error("An else can only be used after an if")
     }
     

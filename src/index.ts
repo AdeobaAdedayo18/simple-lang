@@ -46,16 +46,43 @@ import { Token } from "./Token";
 //   b;
 // `
 
-const source = `
-  let z=2;
-  if(10 > 20){
-    update z to z+20;
-  }else{
-    update z to z+40; 
-  };
-  z;
+// const source = `
+//   let z=5;
+//   if(z > 30){
+//     update z to z+30;
+//   } elif (z > 20){
+//     update z to z+20;
+//   }elif (z > 10){
+//     update z to z+10;
+//   } else{
+//     update z to z+80; 
+//   }; 
+//   z;
   
-`
+// `
+
+
+
+const source = `
+  let score = 67;
+  let grade = 0;
+
+  if (score >= 90) {
+    update grade to 5;
+  } elif (score >= 80) {
+    update grade to 4;
+  } elif (score >= 70) {
+    update grade to 3;
+  } elif (score >= 60) {
+    update grade to 2;
+  } elif (score >= 50) {
+    update grade to 1;
+  } else {
+    update grade to 0;
+  };
+
+  grade;
+`;
 
 const tokens:Token[] = new Lexer(source).scanTokens();
 

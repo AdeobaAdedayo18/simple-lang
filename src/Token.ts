@@ -43,6 +43,7 @@ export enum TokenType{
     CLOSE_BRACE="closebrace",
     IF="if",
     ELSE="else",
+    ELIF="elif",
     FUN="function",
     INVOKE="invoke",
     COMMA="comma",

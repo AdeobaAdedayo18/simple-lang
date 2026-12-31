@@ -25,8 +25,17 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
             prettyPrintStmt(bodyStatement, indent+2)
         })
         
+    }else if(stmt.type === "ElifStmt"){
+        console.log(`${padding} ELIF statement`);
+        console.log(`${padding} Condition`);
+        prettyPrint(stmt.condition, indent+2);
+        console.log(`${padding} Body`);
+        stmt.body.forEach((bodyStatement)=>{
+            prettyPrintStmt(bodyStatement, indent+2)
+        })
+        
     }else if(stmt.type === "ElseStmt"){
-        console.log(`${padding} Else statement`);
+        console.log(`${padding} ELSE statement`);
         console.log(`${padding} Body`);
         stmt.body.forEach((bodyStatement)=>{
             prettyPrintStmt(bodyStatement, indent+2)
