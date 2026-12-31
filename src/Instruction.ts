@@ -1,64 +1,84 @@
-export type Instruction = PushInt | Add | Sub | Mul | Div | StoreLocal | LoadLocal | LessThan | LessThanEqual | GreaterThan | GreaterThanEqual | JumpIfFalse | Call | Return | Jump
+export type Instruction =
+  | PushInt
+  | Add
+  | Sub
+  | Mul
+  | Div
+  | StoreLocal
+  | LoadLocal
+  | LessThan
+  | LessThanEqual
+  | GreaterThan
+  | GreaterThanEqual
+  | JumpIfFalse
+  | JumpIfTrue
+  | Call
+  | Return
+  | Jump;
 
-interface PushInt{
-    type: 'PushInt',
-    value: number
-}
-
-interface LoadLocal{
-    type:"LoadLocal",
-    slot:number
-}
-interface StoreLocal{
-    type:"StoreLocal",
-    slot:number
-}
-interface JumpIfFalse{
-    type:"JumpIfFalse",
-    target:number
-}
-
-interface Jump{
-    type:"Jump",
-    target:number
+interface PushInt {
+  type: "PushInt";
+  value: number;
 }
 
-interface Call{
-    type:"Call",
-    name:number,
-    arity: number,
-
+interface LoadLocal {
+  type: "LoadLocal";
+  slot: number;
+}
+interface StoreLocal {
+  type: "StoreLocal";
+  slot: number;
+}
+interface JumpIfFalse {
+  type: "JumpIfFalse";
+  target: number;
 }
 
-interface Return{
-    type:"Return"
+interface JumpIfTrue {
+  type: "JumpIfTrue";
+  target: number;
 }
 
-interface LessThan{
-    type:"LessThan"
-}
-interface LessThanEqual{
-    type:"LessThanEqual"
-}
-interface GreaterThan{
-    type:"GreaterThan"
-}
-interface GreaterThanEqual{
-    type:"GreaterThanEqual"
+interface Jump {
+  type: "Jump";
+  target: number;
 }
 
-interface Add{
-    type: "Add"
+interface Call {
+  type: "Call";
+  name: number;
+  arity: number;
 }
 
-interface Sub{
-    type:"Sub"
+interface Return {
+  type: "Return";
 }
 
-interface Mul{
-    type: "Mul"
+interface LessThan {
+  type: "LessThan";
+}
+interface LessThanEqual {
+  type: "LessThanEqual";
+}
+interface GreaterThan {
+  type: "GreaterThan";
+}
+interface GreaterThanEqual {
+  type: "GreaterThanEqual";
 }
 
-interface Div{
-    type:"Div"
+interface Add {
+  type: "Add";
+}
+
+interface Sub {
+  type: "Sub";
+}
+
+interface Mul {
+  type: "Mul";
+}
+
+interface Div {
+  type: "Div";
 }

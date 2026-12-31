@@ -181,6 +181,7 @@ export class Compiler{
             const jumpInstructionIndex:number = instructions.length
 
             instructions.push({type:"JumpIfFalse", target:999})
+            
 
             stmt.body.forEach((bodyStatement:Stmt) => {
                 this.emitStmt(bodyStatement, instructions, context)
@@ -188,12 +189,20 @@ export class Compiler{
             
             const realJumpLocation:number = instructions.length
             instructions[jumpInstructionIndex] = {type:"JumpIfFalse", target: realJumpLocation}
+            
+
         }
 
         if(stmt.type === "ElseStmt"){
+            const jumpInstructionIndex:number = instructions.length
+            instructions.push({type:"JumpIfTrue", target:999})
+
             stmt.body.forEach((bodyStatement:Stmt) => {
                 this.emitStmt(bodyStatement, instructions, context)
             });
+
+            const realJumpLocation:number = instructions.length
+            instructions[jumpInstructionIndex] = {type:"JumpIfTrue", target: realJumpLocation}
         }
 
         if(stmt.type ==="FunDeclarationStmt"){

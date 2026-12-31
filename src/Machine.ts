@@ -10,6 +10,7 @@ interface CallFrame{
 export class Machine {
   private stack: number[] = []
   private callStack: CallFrame[] = []
+  private lastCondition: number|null = null
 
   constructor() {}
    
@@ -75,10 +76,18 @@ export class Machine {
     }
     else if(instruction.type ==="JumpIfFalse"){
       const condition = this.pop()
+      this.lastCondition = condition
       if(condition === 0){
         return instruction.target
       }
-    }else if(instruction.type ==="Call"){
+    }else if(instruction.type ==="JumpIfTrue"){
+
+      if(this.lastCondition === 1){
+        return instruction.target
+      }
+    }
+    
+    else if(instruction.type ==="Call"){
       const callLocals:Array<number|null> = this.createFunctionLocals(instruction.arity)
       this.callStack.push({returnAddress: nextInstructionPointer, locals: activeLocals})
       restoreLocals(callLocals)
