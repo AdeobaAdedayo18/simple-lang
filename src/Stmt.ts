@@ -1,6 +1,6 @@
 import { Expr } from "./Expr";
 
-export type Stmt = VarDeclaration | ExpressionStmt | UpdateVarStmt|IfStmt |FunDeclarationStmt | ReturnStmt
+export type Stmt = VarDeclaration | ExpressionStmt | UpdateVarStmt| IfStmt | ElseStmt |FunDeclarationStmt | ReturnStmt
 
 
 interface VarDeclaration{
@@ -33,5 +33,10 @@ interface ExpressionStmt{
 interface IfStmt{
     type: "IfStmt",
     condition: Expr,
+    body: Stmt[]
+}
+
+interface ElseStmt{
+    type:"ElseStmt",
     body: Stmt[]
 }

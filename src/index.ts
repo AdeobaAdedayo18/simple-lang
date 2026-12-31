@@ -27,37 +27,51 @@ import { Token } from "./Token";
 // `;
 
 
+// const source = `
+//   fun boost(n){
+//     let x = n + 1;
+//     if(x > 5){
+//       update x to x * 2;
+//     };
+//     return x;
+//   }
+
+//   let a = invoke boost(5);
+//   let b = invoke boost(a);
+//   update b to b + invoke boost(1);
+
+//   if(b > 20){
+//     update b to b - a;
+//   };
+//   b;
+// `
+
 const source = `
-  fun boost(n){
-    let x = n + 1;
-    if(x > 5){
-      update x to x * 2;
-    };
-    return x;
-  }
-
-  let a = invoke boost(5);
-  let b = invoke boost(a);
-  update b to b + invoke boost(1);
-
-  if(b > 20){
-    update b to b - a;
+  let z=2;
+  if(10 > 20){
+    update z to z+20;
+  }else{
+    update z to z+40; 
   };
-  b;
+  z;
+  
 `
 
 const tokens:Token[] = new Lexer(source).scanTokens();
 
-// tokens.forEach((token, index)=>{
-//   console.log(token)  
+tokens.forEach((token, index)=>{
+  console.log(token)  
  
-// })
-// console.log("=============");
+})
+console.log("=============");
 
 const program:Stmt[] = new Parser(tokens, false).parse()
-program.forEach(currentStmt => {
+program.forEach(currentStmt => {  
   prettyPrintStmt(currentStmt,0)
 });
+
+console.log("=============");
+
 // prettyPrint(program,0);
 
 

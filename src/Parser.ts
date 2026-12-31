@@ -21,7 +21,8 @@
  * variableDeclarationStatement -> "let" identifier "=" expression ";" | 
  * expressionStatement          ->     cexpression ';' |
  * variableUpdateStatement      ->      "update" identifier "to" expression ";"
- * ifStatement                  ->       "if" "(" cexpression ")" "{" statement* "}" ";"
+ * ifStatement                  ->       "if" "(" cexpression ")" "{" statement* "}" ";" | elseStatement
+ * elseStatement                ->        "else" "{" statement "}" ";"
  * args -> identifier ("," identifier)*
  * 
  * 
@@ -40,6 +41,7 @@ export class Parser {
   private tokens: Token[];
   private currentPosition: number = 0;
   private enableTracking: boolean = true;
+  private previousStmt: Stmt|undefined = undefined
   constructor(tokens: Token[], enableTracking: boolean = true) {
     this.tokens = tokens;
     this.enableTracking = enableTracking;
@@ -55,6 +57,7 @@ export class Parser {
     this.log("parse() Top level public parse function called");
     let statements: Stmt[] = [];
     while(!this.isAtEnd()){
+      this.previousStmt =  statements.at(-1)
       statements.push(this.parseTopLevelStatement())
     }
     this.log("parse() done parsing expxression, verifying EOF exists");
@@ -83,6 +86,9 @@ export class Parser {
       return this.parseUpdateDeclaration()
     }else if (this.match([TokenType.IF])){
       return this.parseIfStatement()
+    }
+    else if (this.match([TokenType.ELSE])){
+      return this.parseElseStatement()
     }
     else{
       return this.parseExpressionStatement()
@@ -144,12 +150,49 @@ export class Parser {
 
     this.consume(TokenType.CLOSE_BRACE, "Expected } to end an if statement body")
 
-    this.consume(TokenType.SEMICOLON, "Expected ; to end an if statement")
+    if(this.peek().type != TokenType.ELSE){
+      this.consume(TokenType.SEMICOLON, "Expected else or ; to end an if statement")
+      if(this.peek().type === TokenType.ELSE){
+        throw new Error("You cannot call an else after terminating an if statement with ;")
+      }
+    }
+    // if(this.check(TokenType.ELSE)){      
+    //   this.consume(TokenType.ELSE, "Expected else or ; to end an if statement")
+    //   this.parseElseStatement()
+    // }else{
+    //   this.consume(TokenType.SEMICOLON, "Expected else or ; to end an if statement")
+    // }
+    
+
 
     return{
       type:"IfStmt",
       body: body,
       condition
+    }
+    
+  }
+
+  private parseElseStatement(): Stmt{
+    //Check if the preceding statement was an if
+    if(this.previousStmt?.type != "IfStmt"){
+      throw new Error("An else can only be used after an if")
+    }
+    
+    this.consume(TokenType.OPEN_BRACE, "Expected { after else")
+
+    const body: Stmt[]=[]
+    while(!this.check(TokenType.CLOSE_BRACE) && !this.isAtEnd()){
+      body.push(this.parseStatement())
+    }
+
+    this.consume(TokenType.CLOSE_BRACE, "Expected } to end an else statement body")
+
+    this.consume(TokenType.SEMICOLON, "Expected ; to end an else statement")
+    
+    return{
+      type:"ElseStmt",
+      body: body,
     }
     
   }
@@ -170,7 +213,6 @@ export class Parser {
     this.consume(TokenType.TO, "Expected 'to' sign after variable name when using update")
     const value:Expr = this.parseExpression();
     this.consume(TokenType.SEMICOLON, "Expected ; following variable update")
-    console.log("Done with update");
     
     return {
       type: "UpdateVarStmt",
@@ -181,7 +223,7 @@ export class Parser {
 
   private parseExpressionStatement():Stmt{
     const expression:Expr = this.parseCExpression();
-    this.consume(TokenType.SEMICOLON, "Expected ; following expression statment")
+    this.consume(TokenType.SEMICOLON, "Expected ; following expression statment on expression" + JSON.stringify(expression))
     return {
       type:"ExpressionStmt",
       expression
@@ -198,7 +240,6 @@ export class Parser {
         type:"Binary",
         left: workingExpression, operator, right: parsedExpression
       }
-      
     }
     return workingExpression
   }

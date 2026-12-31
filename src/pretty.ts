@@ -25,6 +25,13 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
             prettyPrintStmt(bodyStatement, indent+2)
         })
         
+    }else if(stmt.type === "ElseStmt"){
+        console.log(`${padding} Else statement`);
+        console.log(`${padding} Body`);
+        stmt.body.forEach((bodyStatement)=>{
+            prettyPrintStmt(bodyStatement, indent+2)
+        })
+        
     }else if(stmt.type === "FunDeclarationStmt"){
         console.log(`${padding}FunctionDeclaration named ${stmt.name}`);
         console.log(`${padding}Parameters:`);

@@ -69,6 +69,9 @@ export class Lexer {
     if(literal === "if"){
       this.tokens.push(new Token(TokenType.IF))
     }
+    else if(literal === "else"){
+      this.tokens.push(new Token(TokenType.ELSE))
+    }
     else if (literal === "let") {
       this.tokens.push(new Token(TokenType.LET));
     }else if(literal==="update"){
