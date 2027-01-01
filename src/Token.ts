@@ -39,6 +39,8 @@ export enum TokenType{
     LESS_THAN_EQAUL ="lessthanequal",
     GREATER_THAN="greaterthan",
     GREATER_THAN_EQUAL="greaterthanequal",
+    EQUALS="equals",
+    NOT_EQUAL="noteqaul",
     OPEN_BRACE="openbrace",
     CLOSE_BRACE="closebrace",
     IF="if",

@@ -10,6 +10,8 @@ export type Instruction =
   | LessThanEqual
   | GreaterThan
   | GreaterThanEqual
+  | Equals
+  | NotEqual
   | JumpIfFalse
   | JumpIfTrue
   | Call
@@ -65,6 +67,12 @@ interface GreaterThan {
 }
 interface GreaterThanEqual {
   type: "GreaterThanEqual";
+}
+interface Equals {
+  type: "Equals";
+}
+interface NotEqual {
+  type: "NotEqual";
 }
 
 interface Add {

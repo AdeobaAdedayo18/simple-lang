@@ -309,6 +309,12 @@ export class Compiler{
         }
         else if(operator.type === TokenType.GREATER_THAN_EQUAL){
             return {type:"GreaterThanEqual"}
+        }
+        else if(operator.type === TokenType.EQUALS){
+            return {type:"Equals"}
+        }
+        else if(operator.type === TokenType.NOT_EQUAL){
+            return {type:"NotEqual"}
         }else{
             throw new Error(`Invalid operator ${operator}`)
         }

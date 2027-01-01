@@ -59,6 +59,37 @@ export class Lexer {
     }
 
   }
+
+
+    private scanEqualsOperator(){
+    const startingPosition = this.currentPosition-1;
+    while (this.peek().toLocaleLowerCase().match(/=/i)) {
+      this.advance();
+    }
+
+    let operator = this.input.substring(startingPosition, this.currentPosition)
+    if (operator === "==") {
+      this.tokens.push(new Token(TokenType.EQUALS));
+    }else if(operator==="="){
+      this.tokens.push(new Token(TokenType.EQUAL))
+    }
+
+  }
+
+  private scanExclamationOperator(){
+    const startingPosition = this.currentPosition-1;
+    while (this.peek().toLocaleLowerCase().match(/=/i)) {
+      this.advance();
+    }
+
+    let operator = this.input.substring(startingPosition, this.currentPosition)
+    if (operator === "!=") {
+      this.tokens.push(new Token(TokenType.NOT_EQUAL));
+    }else if(operator==="="){
+      this.tokens.push(new Token(TokenType.EQUAL))
+    }
+
+  }
   private scanIdentifier() {
     const startingPosition = this.currentPosition - 1;
     while (this.peek().toLocaleLowerCase().match(/[a-z]/i)) {
@@ -108,7 +139,9 @@ export class Lexer {
       this.tokens.push(new Token(TokenType.COMMA))
     }
     else if (currentCharacter == "=") {
-      this.tokens.push(new Token(TokenType.EQUAL));
+      this.scanEqualsOperator()
+    } else if (currentCharacter == "!") {
+      this.scanExclamationOperator()
     } else if (currentCharacter == ";") {
       this.tokens.push(new Token(TokenType.SEMICOLON));
     } else if (currentCharacter === "(") {

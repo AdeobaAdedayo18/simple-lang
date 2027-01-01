@@ -64,6 +64,16 @@ export class Machine {
       const left = this.pop()
       left >= right ? this.stack.push(1):this.stack.push(0)
     }
+     else if (instruction.type === "Equals") {
+      const right = this.pop()
+      const left = this.pop()
+      left == right ? this.stack.push(1):this.stack.push(0)
+    }
+     else if (instruction.type === "NotEqual") {
+      const right = this.pop()
+      const left = this.pop()
+      left === right ? this.stack.push(1):this.stack.push(0)
+    }
     
     else if (instruction.type == "StoreLocal"){
       this.storeLocal(activeLocals, instruction.slot, this.pop())

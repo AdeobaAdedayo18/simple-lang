@@ -262,7 +262,7 @@ export class Parser {
   private parseCExpression(): Expr{
     let workingExpression:Expr = this.parseExpression()
 
-    if(this.match([TokenType.GREATER_THAN, TokenType.GREATER_THAN_EQUAL, TokenType.LESS_THAN, TokenType.LESS_THAN_EQAUL])){
+    if(this.match([TokenType.GREATER_THAN, TokenType.GREATER_THAN_EQUAL, TokenType.LESS_THAN, TokenType.LESS_THAN_EQAUL, TokenType.EQUALS, TokenType.NOT_EQUAL])){
       const operator = this.previous()
       const parsedExpression:Expr = this.parseExpression()
       workingExpression = {
