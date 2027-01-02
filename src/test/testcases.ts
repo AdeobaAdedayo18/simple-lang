@@ -4,7 +4,7 @@ interface Testcase{
     finalOutput: number[]
 }
 
-export const testCases: Testcase[] = [
+const baseline: Testcase[] = [
     // ==========================================
     // 1. BASIC EXPRESSIONS & ARITHMETIC
     // ==========================================
@@ -1299,3 +1299,723 @@ export const testCases: Testcase[] = [
         finalOutput: [100]
     }
 ];
+
+
+const logicalTestCases: Testcase[] = [
+
+    // ==========================================
+    // 14. MULTIPLE INDEPENDENT IF / ELIF BLOCKS
+    // ==========================================
+
+    // Two independent conditional chains both execute.
+    {
+        id: 73,
+        source: `
+            let score = 85;
+            let attendance = 90;
+            let result = 0;
+
+            if (score >= 80) {
+                update result to result + 10;
+            } elif (score >= 60) {
+                update result to result + 20;
+            } else {
+                update result to result + 30;
+            };
+
+            if (attendance >= 90) {
+                update result to result + 100;
+            } elif (attendance >= 75) {
+                update result to result + 200;
+            } else {
+                update result to result + 300;
+            };
+
+            result;
+        `,
+        finalOutput: [110]
+    },
+
+    // Both independent chains execute their else branches.
+    {
+        id: 74,
+        source: `
+            let score = 40;
+            let result = 0;
+
+            if (score > 50) {
+                update result to result + 10;
+            } else {
+                update result to result + 20;
+            };
+
+            if (score > 60) {
+                update result to result + 100;
+            } else {
+                update result to result + 200;
+            };
+
+            result;
+        `,
+        finalOutput: [220]
+    },
+
+    // Multiple elif chains with different matching branches.
+    {
+        id: 75,
+        source: `
+            let x = 15;
+            let result = 0;
+
+            if (x > 20) {
+                update result to result + 1;
+            } elif (x > 10) {
+                update result to result + 2;
+            } else {
+                update result to result + 3;
+            };
+
+            if (x < 10) {
+                update result to result + 10;
+            } elif (x < 20) {
+                update result to result + 20;
+            } else {
+                update result to result + 30;
+            };
+
+            result;
+        `,
+        finalOutput: [22]
+    },
+
+    // A failed first conditional must not prevent
+    // a subsequent independent conditional from executing.
+    {
+        id: 76,
+        source: `
+            let x = 5;
+            let result = 0;
+
+            if (x > 10) {
+                update result to 100;
+            };
+
+            if (x < 10) {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [200]
+    },
+
+    // ==========================================
+    // 15. AND OPERATOR
+    // ==========================================
+
+    // Both conditions are true.
+    {
+        id: 77,
+        source: `
+            let age = 21;
+            let score = 85;
+            let result = 0;
+
+            if (age >= 18 and score >= 70) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [100]
+    },
+
+    // First condition true, second false.
+    {
+        id: 78,
+        source: `
+            let age = 21;
+            let score = 60;
+            let result = 0;
+
+            if (age >= 18 and score >= 70) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [200]
+    },
+
+    // First condition false, second true.
+    {
+        id: 79,
+        source: `
+            let age = 16;
+            let score = 90;
+            let result = 0;
+
+            if (age >= 18 and score >= 70) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [200]
+    },
+
+    // Both conditions false.
+    {
+        id: 80,
+        source: `
+            let age = 16;
+            let score = 40;
+            let result = 0;
+
+            if (age >= 18 and score >= 70) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [200]
+    },
+
+    // ==========================================
+    // 16. OR OPERATOR
+    // ==========================================
+
+    // Both conditions false.
+    {
+        id: 81,
+        source: `
+            let score = 30;
+            let attendance = 40;
+            let result = 0;
+
+            if (score >= 70 or attendance >= 80) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [200]
+    },
+
+    // First condition true, second false.
+    {
+        id: 82,
+        source: `
+            let score = 90;
+            let attendance = 40;
+            let result = 0;
+
+            if (score >= 70 or attendance >= 80) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [100]
+    },
+
+    // First condition false, second true.
+    {
+        id: 83,
+        source: `
+            let score = 40;
+            let attendance = 90;
+            let result = 0;
+
+            if (score >= 70 or attendance >= 80) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [100]
+    },
+
+    // Both conditions true.
+    {
+        id: 84,
+        source: `
+            let score = 90;
+            let attendance = 95;
+            let result = 0;
+
+            if (score >= 70 or attendance >= 80) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [100]
+    },
+
+    // ==========================================
+    // 17. NOT OPERATOR
+    // ==========================================
+
+    // NOT false = true.
+    {
+        id: 85,
+        source: `
+            let balance = 300;
+            let result = 0;
+
+            if (not balance < 300) {
+                update result to 40;
+            } else {
+                update result to 20;
+            };
+
+            result;
+        `,
+        finalOutput: [40]
+    },
+
+    // NOT true = false.
+    {
+        id: 86,
+        source: `
+            let balance = 200;
+            let result = 0;
+
+            if (not balance < 300) {
+                update result to 40;
+            } else {
+                update result to 20;
+            };
+
+            result;
+        `,
+        finalOutput: [20]
+    },
+
+    // NOT applied to an equality comparison.
+    {
+        id: 87,
+        source: `
+            let x = 5;
+            let result = 0;
+
+            if (not x == 10) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [100]
+    },
+
+    // NOT applied to a true equality comparison.
+    {
+        id: 88,
+        source: `
+            let x = 10;
+            let result = 0;
+
+            if (not x == 10) {
+                update result to 100;
+            } else {
+                update result to 200;
+            };
+
+            result;
+        `,
+        finalOutput: [200]
+    },
+
+    // ==========================================
+    // 18. COMBINING LOGICAL OPERATORS
+    // ==========================================
+
+    // AND + OR with explicit grouping.
+    //TODO: 
+    // {
+    //     id: 89,
+    //     source: `
+    //         let age = 16;
+    //         let score = 80;
+    //         let attendance = 95;
+    //         let result = 0;
+
+    //         if ((age >= 18 and score >= 70) or attendance >= 90) {
+    //             update result to 100;
+    //         } else {
+    //             update result to 200;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [100]
+    // },
+
+    // AND + OR with a different grouping.
+    //TODO: 
+    // {
+    //     id: 90,
+    //     source: `
+    //         let age = 16;
+    //         let score = 80;
+    //         let attendance = 95;
+    //         let result = 0;
+
+    //         if (age >= 18 and (score >= 70 or attendance >= 90)) {
+    //             update result to 100;
+    //         } else {
+    //             update result to 200;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [200]
+    // },
+
+    // NOT + AND.
+    //TODO:
+    // {
+    //     id: 91,
+    //     source: `
+    //         let age = 21;
+    //         let score = 80;
+    //         let result = 0;
+
+    //         if (not age < 18 and score >= 70) {
+    //             update result to 100;
+    //         } else {
+    //             update result to 200;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [100]
+    // },
+
+    // NOT + OR.
+    //TODO: 
+    // {
+    //     id: 92,
+    //     source: `
+    //         let age = 16;
+    //         let score = 40;
+    //         let result = 0;
+
+    //         if (not (age >= 18 or score >= 70)) {
+    //             update result to 100;
+    //         } else {
+    //             update result to 200;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [100]
+    // },
+
+    // AND + OR + NOT together.
+    //TODO: 
+    // {
+    //     id: 93,
+    //     source: `
+    //         let age = 21;
+    //         let score = 40;
+    //         let attendance = 90;
+    //         let result = 0;
+
+    //         if (not (age < 18) and (score >= 70 or attendance >= 80)) {
+    //             update result to 100;
+    //         } else {
+    //             update result to 200;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [100]
+    // },
+
+    // ==========================================
+    // 19. LOGICAL OPERATORS WITH MULTIPLE BLOCKS
+    // ==========================================
+
+    // Independent conditional blocks with different
+    // logical operators.
+    {
+        id: 94,
+        source: `
+            let age = 21;
+            let score = 85;
+            let attendance = 90;
+            let result = 0;
+
+            if (age >= 18 and score >= 70) {
+                update result to result + 10;
+            };
+
+            if (attendance >= 90 or score >= 95) {
+                update result to result + 20;
+            };
+
+            if (not score < 50) {
+                update result to result + 30;
+            };
+
+            result;
+        `,
+        finalOutput: [60]
+    },
+
+    // Multiple independent if/elif chains using
+    // logical conditions.
+    {
+        id: 95,
+        source: `
+            let age = 20;
+            let score = 75;
+            let attendance = 85;
+            let result = 0;
+
+            if (age >= 18 and score >= 80) {
+                update result to 1;
+            } elif (age >= 18 and score >= 70) {
+                update result to 2;
+            } else {
+                update result to 3;
+            };
+
+            if (attendance >= 90 or score >= 70) {
+                update result to result + 10;
+            } elif (attendance >= 70) {
+                update result to result + 20;
+            } else {
+                update result to result + 30;
+            };
+
+            result;
+        `,
+        finalOutput: [12]
+    },
+
+    // ==========================================
+    // 20. LOGICAL OPERATORS INSIDE NESTED BLOCKS
+    // ==========================================
+    //TODO: 
+    // {
+    //     id: 96,
+    //     source: `
+    //         let age = 25;
+    //         let score = 90;
+    //         let attendance = 95;
+    //         let result = 0;
+
+    //         if (age >= 18) {
+    //             if (score >= 80 and attendance >= 90) {
+    //                 update result to 100;
+    //             } else {
+    //                 update result to 200;
+    //             };
+    //         } else {
+    //             update result to 300;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [100]
+    // },
+    //TODO: 
+    // {
+    //     id: 97,
+    //     source: `
+    //         let age = 25;
+    //         let score = 60;
+    //         let attendance = 95;
+    //         let result = 0;
+
+    //         if (age >= 18) {
+    //             if (score >= 80 and attendance >= 90) {
+    //                 update result to 100;
+    //             } elif (score >= 50 or attendance >= 90) {
+    //                 update result to 200;
+    //             } else {
+    //                 update result to 300;
+    //             };
+    //         } else {
+    //             update result to 400;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [200]
+    // },
+    //TODO: 
+
+    // {
+    //     id: 98,
+    //     source: `
+    //         let age = 16;
+    //         let score = 90;
+    //         let attendance = 95;
+    //         let result = 0;
+
+    //         if (age >= 18 and score >= 70) {
+    //             update result to 100;
+    //         } elif (not age >= 18 and attendance >= 90) {
+    //             update result to 200;
+    //         } else {
+    //             update result to 300;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [200]
+    // },
+
+    // ==========================================
+    // 21. LOGICAL OPERATOR BOUNDARY CONDITIONS
+    // ==========================================
+
+    // AND: equality at both boundaries.
+    {
+        id: 99,
+        source: `
+            let age = 18;
+            let score = 70;
+            let result = 0;
+
+            if (age >= 18 and score >= 70) {
+                update result to 1;
+            } else {
+                update result to 2;
+            };
+
+            result;
+        `,
+        finalOutput: [1]
+    },
+
+    // AND: one value falls just below its boundary.
+    {
+        id: 100,
+        source: `
+            let age = 18;
+            let score = 69;
+            let result = 0;
+
+            if (age >= 18 and score >= 70) {
+                update result to 1;
+            } else {
+                update result to 2;
+            };
+
+            result;
+        `,
+        finalOutput: [2]
+    },
+
+    // OR: both values are exactly at their boundaries.
+    {
+        id: 101,
+        source: `
+            let score = 70;
+            let attendance = 80;
+            let result = 0;
+
+            if (score >= 70 or attendance >= 80) {
+                update result to 1;
+            } else {
+                update result to 2;
+            };
+
+            result;
+        `,
+        finalOutput: [1]
+    },
+
+    // NOT: negation of a compound expression.
+    //TODO: 
+    // {
+    //     id: 102,
+    //     source: `
+    //         let age = 16;
+    //         let score = 60;
+    //         let result = 0;
+
+    //         if (not (age >= 18 and score >= 70)) {
+    //             update result to 1;
+    //         } else {
+    //             update result to 2;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [1]
+    // },
+
+    // ==========================================
+    // 22. LOGICAL EXPRESSION PRECEDENCE
+    // Assuming standard precedence: NOT > AND > OR.
+    // ==========================================
+
+    // AND must be evaluated before OR.
+    //TODO: 
+    // {
+    //     id: 103,
+    //     source: `
+    //         let a = 0;
+    //         let b = 1;
+    //         let c = 1;
+    //         let result = 0;
+
+    //         if (a = 1 or b = 1 and c = 1) {
+    //             update result to 100;
+    //         } else {
+    //             update result to 200;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [100]
+    // },
+
+    // // Parentheses must override normal precedence.
+    // {
+    //     id: 104,
+    //     source: `
+    //         let a = 0;
+    //         let b = 1;
+    //         let c = 0;
+    //         let result = 0;
+
+    //         if ((a = 1 or b = 1) and c = 1) {
+    //             update result to 100;
+    //         } else {
+    //             update result to 200;
+    //         };
+
+    //         result;
+    //     `,
+    //     finalOutput: [200]
+    // }
+];
+
+
+export const testCases = [...baseline, ...logicalTestCases]
+

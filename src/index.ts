@@ -50,7 +50,7 @@ import { Token } from "./Token";
 //   let x = 5;
 
 
-//   if (x == 5) {
+//   if (not x == 5) {
 //     update x to 20;
 //   }; 
 //   if (x == 20) {
@@ -60,43 +60,35 @@ import { Token } from "./Token";
 //   x;
 // `;
 
-
 const source = `
-  let x = 10;
-  let y = 20;
-  let z = 5;
+  let age = 21;
+  let score = 80;
+  let attendance = 75;
+  let balance = 300;
   let result = 0;
 
-  if (x == 10) {
+  if (age >= 18 and score >= 70) {
     update result to result + 10;
-  } elif (x != 10) {
+  } elif (age < 18 or score < 50) {
     update result to result + 20;
   } else {
     update result to result + 30;
   };
 
-  if (y > 20) {
-    update result to result + 5;
-  } elif (y >= 20) {
-    update result to result + 15;
-  } else {
-    update result to result + 25;
-  };
-
-  if (z < 5) {
-    update result to result + 2;
-  } elif (z <= 5) {
-    update result to result + 4;
-  } else {
-    update result to result + 6;
-  };
-
-  if (result != 29) {
-    update result to result + 10;
-  } elif (result == 29) {
+  if (score == 80 or attendance > 90) {
     update result to result + 20;
-  } else {
+  } elif (score != 80 and attendance >= 75) {
     update result to result + 30;
+  } else {
+    update result to result + 40;
+  };
+
+  if (not balance < 300) {
+    update result to result + 10;
+  } elif (balance <= 300 and attendance != 0) {
+    update result to result + 30;
+  } else {
+    update result to result + 50;
   };
 
   result;
@@ -144,7 +136,7 @@ console.log("=============");
 
 
 
-const result:CompileResult = new Compiler().compile(program)
+const result:CompileResult = new Compiler().compile(program )
 result.instructions.forEach((instruction, index)=>{
     console.log(`[${index}] ${JSON.stringify(instruction)}`);
     

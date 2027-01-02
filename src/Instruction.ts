@@ -12,6 +12,9 @@ export type Instruction =
   | GreaterThanEqual
   | Equals
   | NotEqual
+  | And
+  | Or
+  | Not
   | JumpIfFalse
   | JumpIfTrue
   | Call
@@ -74,6 +77,15 @@ interface Equals {
 }
 interface NotEqual {
   type: "NotEqual";
+}
+interface And {
+  type: "And";
+}
+interface Or {
+  type: "Or";
+}
+interface Not {
+  type: "Not";
 }
 
 interface Add {

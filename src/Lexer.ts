@@ -121,6 +121,15 @@ export class Lexer {
     else if(literal === "return"){
       this.tokens.push(new Token(TokenType.RETURN))
     }
+    else if(literal === "and"){
+      this.tokens.push(new Token(TokenType.AND))
+    }
+    else if(literal === "or"){
+      this.tokens.push(new Token(TokenType.OR))
+    }
+    else if(literal === "not"){
+      this.tokens.push(new Token(TokenType.NOT))
+    }
     else {
         this.tokens.push(new Token(TokenType.IDENTIFIER, literal))
     }

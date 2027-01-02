@@ -247,6 +247,10 @@ export class Compiler{
             this.emit(expr.right, instructions, context)
             instructions.push(this.instructionForOperator(expr.operator))
         }
+        if(expr.type === "Unary"){
+            this.emit(expr.operand, instructions, context)
+            instructions.push(this.instructionForOperator(expr.operator))
+        }
         if(expr.type === "Variable"){
             const slot:number|undefined = context.locals[expr.name]
             if(slot == null){
@@ -315,7 +319,17 @@ export class Compiler{
         }
         else if(operator.type === TokenType.NOT_EQUAL){
             return {type:"NotEqual"}
-        }else{
+        }
+        else if(operator.type === TokenType.AND){
+            return {type:"And"}
+        }
+        else if(operator.type === TokenType.OR){
+            return {type:"Or"}
+        }
+        else if(operator.type === TokenType.NOT){
+            return {type:"Not"}
+        }
+        else{
             throw new Error(`Invalid operator ${operator}`)
         }
     }

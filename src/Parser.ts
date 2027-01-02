@@ -1,5 +1,6 @@
 /**
  * cexpression -> expression (("<" | ">" | "=<"|">=") expression)?
+ * ccexpression -> "not"? cexpression (("and"|"or")cexpression)
  * E -> T('+'|'-' T)*
  * T -> F('*' | '/' F)*
  * F -> INTEGER | '(' E ')' | identifier | invocation
@@ -22,6 +23,7 @@
  * expressionStatement          ->     cexpression ';' |
  * variableUpdateStatement      ->      "update" identifier "to" expression ";"
  * ifStatement                  ->       "if" "(" cexpression ")" "{" statement* "}" ";" | elseStatement
+ * ifStatement                  ->       "if" "(" cexpression ")" "{" statement* "}" "elif" "(" cexpression ")" "{" statement* "}" ";" | elseStatement
  * elseStatement                ->        "else" "{" statement "}" ";"
  * args -> identifier ("," identifier)*
  * 
@@ -131,7 +133,7 @@ export class Parser {
   }
 
   private parseReturnStatement():Stmt{
-    const value:Expr = this.parseCExpression()
+    const value:Expr = this.parseCCExpression()
     this.consume(TokenType.SEMICOLON, "Expected ; ")
     return {
       type:"ReturnStmt",
@@ -140,7 +142,7 @@ export class Parser {
   }
   private parseIfStatement(): Stmt{
     this.consume(TokenType.OPEN_PARANTHESIS, "Expected ( after if")
-    const condition:Expr = this.parseCExpression();
+    const condition:Expr = this.parseCCExpression();
 
     this.consume(TokenType.CLOSE_PARENTHESIS, "Expected ) after if")
 
@@ -174,7 +176,7 @@ export class Parser {
       throw new Error("An elif can only be used after an if or another elif")
     }
     this.consume(TokenType.OPEN_PARANTHESIS, "Expected ( after elif")
-    const condition:Expr = this.parseCExpression();
+    const condition:Expr = this.parseCCExpression();
 
     this.consume(TokenType.CLOSE_PARENTHESIS, "Expected ) after elif")
 
@@ -251,7 +253,7 @@ export class Parser {
   }
 
   private parseExpressionStatement():Stmt{
-    const expression:Expr = this.parseCExpression();
+    const expression:Expr = this.parseCCExpression();
     this.consume(TokenType.SEMICOLON, "Expected ; following expression statment on expression" + JSON.stringify(expression))
     return {
       type:"ExpressionStmt",
@@ -265,6 +267,30 @@ export class Parser {
     if(this.match([TokenType.GREATER_THAN, TokenType.GREATER_THAN_EQUAL, TokenType.LESS_THAN, TokenType.LESS_THAN_EQAUL, TokenType.EQUALS, TokenType.NOT_EQUAL])){
       const operator = this.previous()
       const parsedExpression:Expr = this.parseExpression()
+      workingExpression = {
+        type:"Binary",
+        left: workingExpression, operator, right: parsedExpression
+      }
+    }
+    return workingExpression
+  }
+
+  private parseCCExpression(): Expr{
+    if(this.match([TokenType.NOT])){
+      const operator = this.previous()
+      const parsedExpression:Expr = this.parseCExpression()
+      const workingExpression:Expr = {
+        type:"Unary",
+        operand: parsedExpression, operator
+      }
+      return workingExpression
+    }
+
+    let workingExpression:Expr = this.parseCExpression()
+
+    if(this.match([TokenType.AND, TokenType.OR])){
+      const operator = this.previous()
+      const parsedExpression:Expr = this.parseCExpression()
       workingExpression = {
         type:"Binary",
         left: workingExpression, operator, right: parsedExpression
@@ -361,10 +387,10 @@ export class Parser {
 
       this.consume(TokenType.OPEN_PARANTHESIS, "Expected (")
       while(!this.check(TokenType.CLOSE_PARENTHESIS)){
-        args.push(this.parseCExpression())
+        args.push(this.parseCCExpression())
 
         while(this.match([TokenType.COMMA])){
-          args.push(this.parseCExpression())
+          args.push(this.parseCCExpression())
         }
       }
       this.consume(TokenType.CLOSE_PARENTHESIS, "Expected )")
