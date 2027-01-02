@@ -10,7 +10,7 @@ interface CallFrame{
 export class Machine {
   private stack: number[] = []
   private callStack: CallFrame[] = []
-  private lastCondition: number|null = null
+  private lastConditionMap: Record<number,number> = {}
   private shouldLog:boolean | undefined = false
 
   constructor(log?:boolean) {
@@ -124,10 +124,10 @@ export class Machine {
     else if(instruction.type ==="JumpIfFalse"){
       const condition = this.pop()
       
-      if(this.lastCondition ===1 && instruction.name == "elif"){
+      if(this.lastConditionMap[instruction.conditionalLevel] ===1 && instruction.name == "elif"){
         return instruction.target
       }else{
-         this.lastCondition = condition
+         this.lastConditionMap[instruction.conditionalLevel] = condition
       }
 
       if(condition === 0){  
@@ -139,7 +139,7 @@ export class Machine {
     
     else if(instruction.type ==="JumpIfTrue"){
 
-      if(this.lastCondition === 1){
+      if(this.lastConditionMap[instruction.conditionalLevel] === 1){
         return instruction.target
       }
       

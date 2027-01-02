@@ -44,6 +44,7 @@ export class Parser {
   private currentPosition: number = 0;
   private enableTracking: boolean = true;
   private previousStmt: Stmt|undefined = undefined
+  private conditionLevel:number = 0;
   constructor(tokens: Token[], enableTracking: boolean = true) {
     this.tokens = tokens;
     this.enableTracking = enableTracking;
@@ -74,26 +75,25 @@ export class Parser {
     if(this.match([TokenType.FUN])){
       return this.parseFunctionDeclaration()
     }
-    return this.parseStatement()
+    return this.parseStatement(this.conditionLevel)
   }
 
-  parseStatement(): Stmt{
+  parseStatement(conditionalLevel?:number): Stmt{
 
     if(this.match([TokenType.RETURN])){
       return this.parseReturnStatement()
     }else if(this.match([TokenType.LET])){
       return this.parseVarDeclaration()
     }else if(this.match([TokenType.UPDATE])){
-
       return this.parseUpdateDeclaration()
     }else if (this.match([TokenType.IF])){
-      return this.parseIfStatement()
+      return this.parseIfStatement(conditionalLevel)
     }
     else if (this.match([TokenType.ELSE])){
-      return this.parseElseStatement()
+      return this.parseElseStatement(conditionalLevel)
     }
     else if (this.match([TokenType.ELIF])){
-      return this.parseElifStatement()
+      return this.parseElifStatement(conditionalLevel)
     }
     else{
       return this.parseExpressionStatement()
@@ -140,7 +140,7 @@ export class Parser {
       value:value
     }
   }
-  private parseIfStatement(): Stmt{
+  private parseIfStatement(conditionalLevel?:number): Stmt{
     this.consume(TokenType.OPEN_PARANTHESIS, "Expected ( after if")
     const condition:Expr = this.parseCCExpression();
 
@@ -150,7 +150,7 @@ export class Parser {
 
     const body: Stmt[]=[]
     while(!this.check(TokenType.CLOSE_BRACE) && !this.isAtEnd()){
-      body.push(this.parseStatement())
+      body.push(this.parseStatement(conditionalLevel!+1))
     }
 
     this.consume(TokenType.CLOSE_BRACE, "Expected } to end an if statement body")
@@ -162,16 +162,27 @@ export class Parser {
       }
     }    
 
+    this.previousStmt= {
+      type:"IfStmt",
+      body: body,
+      condition,
+            conditionalLevel: conditionalLevel!
+
+
+    }
+
     return{
       type:"IfStmt",
       body: body,
-      condition
+      condition,
+            conditionalLevel: conditionalLevel!
+
     }
     
   }
 
 
-   private parseElifStatement(): Stmt{
+   private parseElifStatement(conditionalLevel?:number): Stmt{
     if(this.previousStmt?.type != "IfStmt" && this.previousStmt?.type != "ElifStmt"){
       throw new Error("An elif can only be used after an if or another elif")
     }
@@ -184,7 +195,7 @@ export class Parser {
 
     const body: Stmt[]=[]
     while(!this.check(TokenType.CLOSE_BRACE) && !this.isAtEnd()){
-      body.push(this.parseStatement())
+      body.push(this.parseStatement(conditionalLevel!+1))
     }
 
     this.consume(TokenType.CLOSE_BRACE, "Expected } to end an elif statement body")
@@ -195,16 +206,23 @@ export class Parser {
         throw new Error("You cannot call an else or elif after terminating an elif statement with ;")
       }
     }    
-
+    this.previousStmt= {
+      type:"ElifStmt",
+      body: body,
+      condition,
+      conditionalLevel: conditionalLevel!
+    }
     return{
       type:"ElifStmt",
       body: body,
-      condition
+      condition,
+            conditionalLevel: conditionalLevel!
+
     }
     
   }
 
-  private parseElseStatement(): Stmt{
+  private parseElseStatement(conditionalLevel?:number): Stmt{
     //Check if the preceding statement was an if
     if(this.previousStmt?.type != "IfStmt" && this.previousStmt?.type != "ElifStmt"){
       throw new Error("An else can only be used after an if")
@@ -214,7 +232,7 @@ export class Parser {
 
     const body: Stmt[]=[]
     while(!this.check(TokenType.CLOSE_BRACE) && !this.isAtEnd()){
-      body.push(this.parseStatement())
+      body.push(this.parseStatement(conditionalLevel!+1))
     }
 
     this.consume(TokenType.CLOSE_BRACE, "Expected } to end an else statement body")
@@ -224,6 +242,8 @@ export class Parser {
     return{
       type:"ElseStmt",
       body: body,
+            conditionalLevel: conditionalLevel!
+
     }
     
   }

@@ -17,7 +17,7 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
         prettyPrint(stmt.value, indent+1)
         
     }else if(stmt.type === "IfStmt"){
-        console.log(`${padding} IF statement`);
+        console.log(`${padding} IF statement, Level ${stmt.conditionalLevel}`);
         console.log(`${padding} Condition`);
         prettyPrint(stmt.condition, indent+2);
         console.log(`${padding} Body`);
@@ -26,7 +26,7 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
         })
         
     }else if(stmt.type === "ElifStmt"){
-        console.log(`${padding} ELIF statement`);
+        console.log(`${padding} ELIF statement, Level ${stmt.conditionalLevel}`);
         console.log(`${padding} Condition`);
         prettyPrint(stmt.condition, indent+2);
         console.log(`${padding} Body`);
@@ -35,7 +35,7 @@ export const prettyPrintStmt =(stmt: Stmt, indent:number)=>{
         })
         
     }else if(stmt.type === "ElseStmt"){
-        console.log(`${padding} ELSE statement`);
+        console.log(`${padding} ELSE statement, Level ${stmt.conditionalLevel}`);
         console.log(`${padding} Body`);
         stmt.body.forEach((bodyStatement)=>{
             prettyPrintStmt(bodyStatement, indent+2)

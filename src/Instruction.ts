@@ -37,12 +37,15 @@ interface StoreLocal {
 interface JumpIfFalse {
   type: "JumpIfFalse";
   target: number;
-  name: "if"|"elif"
+  name: "if"|"elif";
+  conditionalLevel:number
+
 }
 
 interface JumpIfTrue {
   type: "JumpIfTrue";
   target: number;
+  conditionalLevel:number
 }
 
 interface Jump {

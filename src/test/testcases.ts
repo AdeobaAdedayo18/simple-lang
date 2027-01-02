@@ -366,71 +366,70 @@ const baseline: Testcase[] = [
     // ==========================================
     // 6. NESTED CONDITIONALS
     // ==========================================
-    //TODO: Fix nested conditionals
-    // {
-    //     id: 30,
-    //     source: `
-    //         let age = 25;
-    //         let hasLicense = 1;
-    //         let result = 0;
+    {
+        id: 30,
+        source: `
+            let age = 25;
+            let hasLicense = 1;
+            let result = 0;
 
-    //         if (age >= 18) {
-    //             if (hasLicense == 1) {
-    //                 update result to 100;
-    //             } else {
-    //                 update result to 200;
-    //             };
-    //         } else {
-    //             update result to 300;
-    //         };
+            if (age >= 18) {
+                if (hasLicense == 1) {
+                    update result to 100;
+                } else {
+                    update result to 200;
+                };
+            } else {
+                update result to 300;
+            };
 
-    //         result;
-    //     `,
-    //     finalOutput: [100]
-    // },
-    // {
-    //     id: 31,
-    //     source: `
-    //         let age = 16;
-    //         let hasLicense = 1;
-    //         let result = 0;
+            result;
+        `,
+        finalOutput: [100]
+    },
+    {
+        id: 31,
+        source: `
+            let age = 16;
+            let hasLicense = 1;
+            let result = 0;
 
-    //         if (age >= 18) {
-    //             if (hasLicense = 1) {
-    //                 update result to 100;
-    //             } else {
-    //                 update result to 200;
-    //             };
-    //         } else {
-    //             update result to 300;
-    //         };
+            if (age >= 18) {
+                if (hasLicense == 1) {
+                    update result to 100;
+                } else {
+                    update result to 200;
+                };
+            } else {
+                update result to 300;
+            };
 
-    //         result;
-    //     `,
-    //     finalOutput: [300]
-    // },
-    // {
-    //     id: 32,
-    //     source: `
-    //         let x = 50;
-    //         let result = 0;
+            result;
+        `,
+        finalOutput: [300]
+    },
+    {
+        id: 32,
+        source: `
+            let x = 50;
+            let result = 0;
 
-    //         if (x > 10) {
-    //             if (x > 40) {
-    //                 update result to 1;
-    //             } elif (x > 20) {
-    //                 update result to 2;
-    //             } else {
-    //                 update result to 3;
-    //             };
-    //         } else {
-    //             update result to 4;
-    //         };
+            if (x > 10) {
+                if (x > 40) {
+                    update result to 1;
+                } elif (x > 20) {
+                    update result to 2;
+                } else {
+                    update result to 3;
+                };
+            } else {
+                update result to 4;
+            };
 
-    //         result;
-    //     `,
-    //     finalOutput: [1]
-    // },
+            result;
+        `,
+        finalOutput: [1]
+    },
 
     // ==========================================
     // 7. BRANCHING & VARIABLE MUTATION
@@ -585,30 +584,29 @@ const baseline: Testcase[] = [
     // ==========================================
     // 9. COMPLEX BRANCHING
     // ==========================================
-    //TODO: Fix nesting in branching
-    // {
-    //     id: 40,
-    //     source: `
-    //         let score = 85;
-    //         let attendance = 70;
-    //         let result = 0;
+    {
+        id: 40,
+        source: `
+            let score = 85;
+            let attendance = 70;
+            let result = 0;
 
-    //         if (score >= 80) {
-    //             if (attendance >= 75) {
-    //                 update result to 1;
-    //             } else {
-    //                 update result to 2;
-    //             };
-    //         } elif (score >= 50) {
-    //             update result to 3;
-    //         } else {
-    //             update result to 4;
-    //         };
+            if (score >= 80) {
+                if (attendance >= 75) {
+                    update result to 1;
+                } else {
+                    update result to 2;
+                };
+            } elif (score >= 50) {
+                update result to 3;
+            } else {
+                update result to 4;
+            };
 
-    //         result;
-    //     `,
-    //     finalOutput: [2]
-    // },
+            result;
+        `,
+        finalOutput: [2]
+    },
     {
         id: 41,
         source: `
@@ -631,35 +629,34 @@ const baseline: Testcase[] = [
         `,
         finalOutput: [2]
     },
-    //TODO: 
-    // {
-    //     id: 42,
-    //     source: `
-    //         let x = 100;
-    //         let result = 0;
+    {
+        id: 42,
+        source: `
+            let x = 100;
+            let result = 0;
 
-    //         if (x > 50) {
-    //             update result to result + 10;
+            if (x > 50) {
+                update result to result + 10;
 
-    //             if (x > 75) {
-    //                 update result to result + 20;
+                if (x > 75) {
+                    update result to result + 20;
 
-    //                 if (x > 90) {
-    //                     update result to result + 30;
-    //                 } else {
-    //                     update result to result + 40;
-    //                 };
-    //             } else {
-    //                 update result to result + 50;
-    //             };
-    //         } else {
-    //             update result to 100;
-    //         };
+                    if (x > 90) {
+                        update result to result + 30;
+                    } else {
+                        update result to result + 40;
+                    };
+                } else {
+                    update result to result + 50;
+                };
+            } else {
+                update result to 100;
+            };
 
-    //         result;
-    //     `,
-    //     finalOutput: [60]
-    // },
+            result;
+        `,
+        finalOutput: [60]
+    },
 
     // ==========================================
     // 10. LARGER INTEGRATION TESTS
@@ -1010,53 +1007,51 @@ const baseline: Testcase[] = [
 
     // Nested condition: inner false branch must not
     // accidentally execute the outer else branch.
-    //TODO: 
-    // {
-    //     id: 60,
-    //     source: `
-    //         let x = 50;
-    //         let y = 5;
-    //         let result = 0;
+    {
+        id: 60,
+        source: `
+            let x = 50;
+            let y = 5;
+            let result = 0;
 
-    //         if (x > 10) {
-    //             if (y > 10) {
-    //                 update result to 1;
-    //             } else {
-    //                 update result to 2;
-    //             };
-    //         } else {
-    //             update result to 3;
-    //         };
+            if (x > 10) {
+                if (y > 10) {
+                    update result to 1;
+                } else {
+                    update result to 2;
+                };
+            } else {
+                update result to 3;
+            };
 
-    //         result;
-    //     `,
-    //     finalOutput: [2]
-    // },
+            result;
+        `,
+        finalOutput: [2]
+    },
 
     // Nested condition: outer false branch must
     // skip the entire nested conditional.
-    //TODO: 
-    // {
-    //     id: 61,
-    //     source: `
-    //         let x = 5;
-    //         let y = 100;
-    //         let result = 0;
+    {
+        id: 61,
+        source: `
+            let x = 5;
+            let y = 100;
+            let result = 0;
 
-    //         if (x > 10) {
-    //             if (y > 10) {
-    //                 update result to 1;
-    //             } else {
-    //                 update result to 2;
-    //             };
-    //         } else {
-    //             update result to 3;
-    //         };
+            if (x > 10) {
+                if (y > 10) {
+                    update result to 1;
+                } else {
+                    update result to 2;
+                };
+            } else {
+                update result to 3;
+            };
 
-    //         result;
-    //     `,
-    //     finalOutput: [3]
-    // },
+            result;
+        `,
+        finalOutput: [3]
+    },
 
     // ==========================================
     // 13. REGRESSION TESTS
@@ -2013,7 +2008,118 @@ const logicalTestCases: Testcase[] = [
     //         result;
     //     `,
     //     finalOutput: [200]
-    // }
+    // },
+
+      // ==========================================
+    // 23. ADDITIONAL NESTED CONDITIONAL TESTS
+    // ==========================================
+
+    // 105. Nested conditional inside an elif branch.
+    {
+        id: 105,
+        source: `
+            let score = 65;
+            let attendance = 90;
+            let result = 0;
+
+            if (score >= 80) {
+                update result to 1;
+            } elif (score >= 50) {
+                if (attendance >= 80) {
+                    update result to 2;
+                } else {
+                    update result to 3;
+                };
+            } else {
+                update result to 4;
+            };
+
+            result;
+        `,
+        finalOutput: [2]
+    },
+
+    // 106. Nested conditional inside an else branch.
+    {
+        id: 106,
+        source: `
+            let score = 30;
+            let attendance = 85;
+            let result = 0;
+
+            if (score >= 80) {
+                update result to 1;
+            } else {
+                if (attendance >= 80) {
+                    update result to 2;
+                } else {
+                    update result to 3;
+                };
+            };
+
+            result;
+        `,
+        finalOutput: [2]
+    },
+
+    // 107. Nested conditional followed by an independent
+    // conditional block.
+    {
+        id: 107,
+        source: `
+            let age = 25;
+            let score = 90;
+            let result = 0;
+
+            if (age >= 18) {
+                if (score >= 80) {
+                    update result to 10;
+                } else {
+                    update result to 20;
+                };
+            } else {
+                update result to 30;
+            };
+
+            if (score >= 90) {
+                update result to result + 100;
+            } else {
+                update result to result + 200;
+            };
+
+            result;
+        `,
+        finalOutput: [110]
+    },
+
+    // 108. Multiple nested elif branches.
+    {
+        id: 108,
+        source: `
+            let score = 65;
+            let attendance = 75;
+            let result = 0;
+
+            if (score >= 80) {
+                update result to 1;
+            } elif (score >= 60) {
+                if (attendance >= 90) {
+                    update result to 2;
+                } elif (attendance >= 70) {
+                    update result to 3;
+                } else {
+                    update result to 4;
+                };
+            } elif (score >= 40) {
+                update result to 5;
+            } else {
+                update result to 6;
+            };
+
+            result;
+        `,
+        finalOutput: [3]
+    },
 ];
 
 

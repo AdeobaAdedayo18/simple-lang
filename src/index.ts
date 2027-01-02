@@ -50,49 +50,81 @@ import { Token } from "./Token";
 //   let x = 5;
 
 
-//   if (not x == 5) {
+//   if (x > 2) {
 //     update x to 20;
-//   }; 
-//   if (x == 20) {
+//     if (x > 10) {
 //     update x to 30;
+//     }else{
+//       update x to 50;
+//     };
+//   }
+//   elif(x>3){
+//     update x to 60;
 //   }; 
+
 
 //   x;
 // `;
 
+
 const source = `
-  let age = 21;
-  let score = 80;
-  let attendance = 75;
-  let balance = 300;
+  let age = 20;
+  let score = 85;
   let result = 0;
 
   if (age >= 18 and score >= 70) {
     update result to result + 10;
+
+    if (score > 90) {
+      update result to result + 20;
+    } elif (not score < 80) {
+      update result to result + 30;
+    } else {
+      update result to result + 40;
+    };
+
   } elif (age < 18 or score < 50) {
-    update result to result + 20;
-  } else {
-    update result to result + 30;
-  };
-
-  if (score == 80 or attendance > 90) {
-    update result to result + 20;
-  } elif (score != 80 and attendance >= 75) {
-    update result to result + 30;
-  } else {
-    update result to result + 40;
-  };
-
-  if (not balance < 300) {
-    update result to result + 10;
-  } elif (balance <= 300 and attendance != 0) {
-    update result to result + 30;
-  } else {
     update result to result + 50;
+  } else {
+    update result to result + 60;
   };
 
   result;
 `;
+
+// const source = `
+//   let age = 21;
+//   let score = 80;
+//   let attendance = 75;
+//   let balance = 300;
+//   let result = 0;
+
+//   if (age >= 18 and score >= 70) {
+//     update result to result + 10;
+//   } elif (age < 18 or score < 50) {
+//     update result to result + 20;
+//   } else {
+//     update result to result + 30;
+//   };
+
+//   if (score == 80 or attendance > 90) {
+//     update result to result + 20;
+//   } elif (score != 80 and attendance >= 75) {
+//     update result to result + 30;
+//   } else {
+//     update result to result + 40;
+//   };
+
+//   if (not balance < 300) {
+//     update result to result + 10;
+//   } elif (balance <= 300 and attendance != 0) {
+//     update result to result + 30;
+//   } else {
+//     update result to result + 50;
+//   };
+
+//   result;
+// `;
 
 
 // const source = `

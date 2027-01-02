@@ -41,15 +41,20 @@ interface IfStmt {
   type: "IfStmt";
   condition: Expr;
   body: Stmt[];
+  conditionalLevel:number;
 }
 
 interface ElifStmt {
   type: "ElifStmt";
   condition: Expr;
   body: Stmt[];
+  conditionalLevel:number;
+
 }
 
 interface ElseStmt {
   type: "ElseStmt";
   body: Stmt[];
+  conditionalLevel:number
+
 }
