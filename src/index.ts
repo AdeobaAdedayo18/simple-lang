@@ -46,30 +46,61 @@ import { Token } from "./Token";
 //   b;
 // `
 
+// const source = `
+//   let x = 5;
+
+
+//   if (x == 5) {
+//     update x to 20;
+//   }; 
+//   if (x == 20) {
+//     update x to 30;
+//   }; 
+
+//   x;
+// `;
+
+
 const source = `
   let x = 10;
   let y = 20;
+  let z = 5;
   let result = 0;
 
-  if (x == 5) {
-    update result to 10;
+  if (x == 10) {
+    update result to result + 10;
   } elif (x != 10) {
-    update result to 20;
-  } elif (y > 30) {
-    update result to 30;
-  } elif (y >= 20) {
-    update result to 40;
-  } elif (x < 10) {
-    update result to 50;
-  } elif (x <= 10) {
-    update result to 60;
+    update result to result + 20;
   } else {
-    update result to 70;
+    update result to result + 30;
+  };
+
+  if (y > 20) {
+    update result to result + 5;
+  } elif (y >= 20) {
+    update result to result + 15;
+  } else {
+    update result to result + 25;
+  };
+
+  if (z < 5) {
+    update result to result + 2;
+  } elif (z <= 5) {
+    update result to result + 4;
+  } else {
+    update result to result + 6;
+  };
+
+  if (result != 29) {
+    update result to result + 10;
+  } elif (result == 29) {
+    update result to result + 20;
+  } else {
+    update result to result + 30;
   };
 
   result;
 `;
-
 
 
 // const source = `

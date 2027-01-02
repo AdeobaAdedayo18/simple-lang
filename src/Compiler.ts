@@ -180,7 +180,7 @@ export class Compiler{
             this.emit(stmt.condition, instructions, context)
             const jumpInstructionIndex:number = instructions.length
 
-            instructions.push({type:"JumpIfFalse", target:999})
+            instructions.push({type:"JumpIfFalse", target:999, name:"if"})
             
 
             stmt.body.forEach((bodyStatement:Stmt) => {
@@ -188,7 +188,7 @@ export class Compiler{
             });
             
             const realJumpLocation:number = instructions.length
-            instructions[jumpInstructionIndex] = {type:"JumpIfFalse", target: realJumpLocation}
+            instructions[jumpInstructionIndex] = {type:"JumpIfFalse", target: realJumpLocation, name:"if"}
             
 
         }
@@ -197,7 +197,7 @@ export class Compiler{
             this.emit(stmt.condition, instructions, context)
             const jumpInstructionIndex:number = instructions.length
 
-            instructions.push({type:"JumpIfFalse", target:999})
+            instructions.push({type:"JumpIfFalse", target:999, name:"elif"})
             
 
             stmt.body.forEach((bodyStatement:Stmt) => {
@@ -205,7 +205,7 @@ export class Compiler{
             });
             
             const realJumpLocation:number = instructions.length
-            instructions[jumpInstructionIndex] = {type:"JumpIfFalse", target: realJumpLocation}
+            instructions[jumpInstructionIndex] = {type:"JumpIfFalse", target: realJumpLocation, name:"elif"}
             
 
         }

@@ -72,7 +72,7 @@ export class Machine {
      else if (instruction.type === "NotEqual") {
       const right = this.pop()
       const left = this.pop()
-      left === right ? this.stack.push(1):this.stack.push(0)
+      left != right ? this.stack.push(1):this.stack.push(0)
     }
     
     else if (instruction.type == "StoreLocal"){
@@ -86,8 +86,12 @@ export class Machine {
     }
     else if(instruction.type ==="JumpIfFalse"){
       const condition = this.pop()
-
-      if(this.lastCondition ===1){
+      console.log("Condition: "+condition);
+      console.log("Last Condition: "+this.lastCondition);
+      console.log("Name: "+ instruction.name);
+      console.log(this.lastCondition ===1 && instruction.name == "elif");
+      
+      if(this.lastCondition ===1 && instruction.name == "elif"){
         return instruction.target
       }else{
          this.lastCondition = condition
@@ -103,6 +107,7 @@ export class Machine {
       if(this.lastCondition === 1){
         return instruction.target
       }
+
     }
     
     else if(instruction.type ==="Call"){

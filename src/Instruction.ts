@@ -34,6 +34,7 @@ interface StoreLocal {
 interface JumpIfFalse {
   type: "JumpIfFalse";
   target: number;
+  name: "if"|"elif"
 }
 
 interface JumpIfTrue {
