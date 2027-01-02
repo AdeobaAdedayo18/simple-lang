@@ -29,8 +29,6 @@ export class Lexer {
   private scanNumber() {
     const startingPositionOfNumber = this.currentPosition - 1;
     while (Number.isInteger(parseInt(this.peek()))) {
-      console.log("Seen this while peeking: " + this.peek());
-
       this.advance();
     }
     this.tokens.push(

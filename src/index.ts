@@ -47,13 +47,28 @@ import { Token } from "./Token";
 // `
 
 const source = `
-  let z=30+1/;
-  if(z == 30){
-    update z to z+30;
+  let x = 10;
+  let y = 20;
+  let result = 0;
+
+  if (x == 5) {
+    update result to 10;
+  } elif (x != 10) {
+    update result to 20;
+  } elif (y > 30) {
+    update result to 30;
+  } elif (y >= 20) {
+    update result to 40;
+  } elif (x < 10) {
+    update result to 50;
+  } elif (x <= 10) {
+    update result to 60;
+  } else {
+    update result to 70;
   };
-  z;
-  
-`
+
+  result;
+`;
 
 
 
